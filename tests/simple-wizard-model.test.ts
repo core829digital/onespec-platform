@@ -45,8 +45,9 @@ describe("simple wizard copy", () => {
     }
   });
 
-  test("unsupported languages fall back to English, like the full widget", () => {
-    expect(wizardCopy("ro")).toBe(wizardCopy("en"));
+  test("every widget language has its own copy; an unknown language falls back to English", () => {
+    expect(wizardCopy("ro")).not.toBe(wizardCopy("en"));
+    expect(wizardCopy("xx")).toBe(wizardCopy("en"));
   });
 
   test("raw server error codes are never shown to the visitor", () => {

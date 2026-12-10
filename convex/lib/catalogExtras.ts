@@ -1,6 +1,7 @@
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { DEFAULT_FRAME_TYPES, defaultAccessoriesFor } from "../../src/shared/configurator-model";
+import { withStandardLabels } from "../../src/shared/standard-labels";
 import { regionForCountry } from "./regions";
 import { finishLibraryRows } from "../../src/shared/finish-library";
 import { glazingPackageRows } from "../../src/shared/glazing-packages";
@@ -108,14 +109,14 @@ export async function seedExtras(
   const tenant = await ctx.db.get(args.tenantId);
   for (const a of defaultAccessoriesFor(regionForCountry(tenant?.country).code)) {
     if (accessories.some((x) => x.category === a.category && x.key === a.key)) continue;
-    await ctx.db.insert("catalogAccessories", { ...scope, ...a });
+    await ctx.db.insert("catalogAccessories", { ...scope, ...a, labels: withStandardLabels(a.category, a.key, a.labels) });
     inserted++;
   }
 
   const hardware = await ctx.db.query("catalogHardwareOptions").withIndex("by_configurator", (q) => q.eq("configuratorId", args.configuratorId)).collect();
   for (const h of EXTRA_HARDWARE) {
     if (hardware.some((x) => x.kind === h.kind && x.key === h.key)) continue;
-    await ctx.db.insert("catalogHardwareOptions", { ...scope, ...h, enabled: true });
+    await ctx.db.insert("catalogHardwareOptions", { ...scope, ...h, labels: withStandardLabels(h.kind, h.key, h.labels), enabled: true });
     inserted++;
   }
 

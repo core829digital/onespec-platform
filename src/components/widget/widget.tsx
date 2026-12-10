@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { SpecDrawing } from "./spec-drawing";
 import { WidgetFinishPicker } from "./widget-finish-picker";
-import { getDict, LOCALE_CFG, labelFromList } from "./widget-i18n";
+import { getDict, LOCALE_CFG, labelFromList, vatOptionLabel } from "./widget-i18n";
 import { readableInk, isSafeColor, resolveFontStack } from "./widget-theme";
 import { postToHost, readHostTheme } from "./host-bridge";
 import { demoCopy, demoRegisterUrl } from "@/lib/demo/demo-copy";
@@ -122,12 +122,13 @@ export function Widget({
   const cfg = LOCALE_CFG[lang] ?? LOCALE_CFG.en;
   // Owner's custom texts for this language; blank fields keep the defaults.
   const ownCopy = configurator.branding?.copy?.[lang];
-  const submitLocale = (["it", "en", "fr", "nl", "de"].includes(lang) ? lang : "it") as
+  const submitLocale = (["it", "en", "fr", "nl", "de", "ro"].includes(lang) ? lang : "it") as
     | "it"
     | "en"
     | "fr"
     | "nl"
-    | "de";
+    | "de"
+    | "ro";
 
   // The region's VAT rate set (if any). When present the visitor picks a rate
   // from this list rather than typing a free number.
@@ -1138,6 +1139,7 @@ export function Widget({
                   })
                 }
                 leafText={{ edit: dict.leafEdit, invalid: dict.leafInvalid }}
+                label={dict.a11y.drawing}
                 finish={drawnColor}
                 finishHex={options.colorMeta[drawnColor]?.texture || !["white", "anthracite", "woodgrain"].includes(drawnColor) ? options.colorMeta[drawnColor]?.hex : undefined}
                 finishTexture={options.colorMeta[drawnColor]?.texture}
@@ -1183,7 +1185,7 @@ export function Widget({
                   <span style={{ fontFamily: "var(--font-ibm-plex-mono), monospace", fontSize: 12, fontWeight: 600, color: accentText }}>
                     {dict.sashLabel} {selectedSash + 1}
                   </span>
-                  <button type="button" onClick={() => setSelectedSash(null)} style={s.iconBtn} aria-label="Close">
+                  <button type="button" onClick={() => setSelectedSash(null)} style={s.iconBtn} aria-label={dict.a11y.close}>
                     ×
                   </button>
                 </div>
@@ -1240,7 +1242,7 @@ export function Widget({
                         </div>
                       </div>
                       {showPrices && <div style={{ fontFamily: "var(--font-ibm-plex-mono), monospace", fontWeight: 600, color: "var(--color-text)" }}>{fmtC(itemPrice(it))}</div>}
-                      <button type="button" onClick={() => removeItem(i)} style={s.iconBtn} aria-label="Remove">
+                      <button type="button" onClick={() => removeItem(i)} style={s.iconBtn} aria-label={dict.a11y.remove}>
                         ×
                       </button>
                     </div>
@@ -1359,7 +1361,7 @@ export function Widget({
                       onChange={(e) => setVatPct(parseFloat(e.target.value))}
                     >
                       {vatRates.map((r) => (
-                        <option key={r.key} value={r.percent}>{r.label}</option>
+                        <option key={r.key} value={r.percent}>{vatOptionLabel(dict, cfg.locale, r)}</option>
                       ))}
                     </select>
                   ) : (

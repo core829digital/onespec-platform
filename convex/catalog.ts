@@ -5,6 +5,7 @@ import { requireMembership } from "./lib/auth";
 import { requirePermission } from "./lib/rbac";
 import { regionForCountry, type RegionCode } from "./lib/regions";
 import { loadExtras, seedExtras } from "./lib/catalogExtras";
+import { withStandardLabels } from "../src/shared/standard-labels";
 import { ensureProfileClassification } from "./lib/standardCatalog";
 import { PIECE_CATEGORIES, accessoryOfferedIn } from "../src/shared/configurator-model";
 import { chamberQualityKey, chamberTierDefaults, chamberTierLabels, profileQualityKey } from "../src/shared/catalog-rules";
@@ -165,26 +166,26 @@ export const seedDefaultCatalog = internalMutation({
   args: { configuratorId: v.id("configurators"), tenantId: v.id("tenants") },
   handler: async (ctx, args) => {
     for (const m of DEFAULT_MATERIALS) {
-      await ctx.db.insert("catalogMaterials", { ...m, tenantId: args.tenantId, configuratorId: args.configuratorId });
+      await ctx.db.insert("catalogMaterials", { ...m, labels: withStandardLabels("material", m.key, m.labels), tenantId: args.tenantId, configuratorId: args.configuratorId });
     }
     for (const [materialKey, qualities] of Object.entries(DEFAULT_QUALITIES)) {
       for (const q of qualities) {
-        await ctx.db.insert("catalogQualityTiers", { ...q, tenantId: args.tenantId, configuratorId: args.configuratorId, materialKey });
+        await ctx.db.insert("catalogQualityTiers", { ...q, labels: withStandardLabels("quality", q.key, q.labels), tenantId: args.tenantId, configuratorId: args.configuratorId, materialKey });
       }
     }
     for (const [materialKey, systems] of Object.entries(DEFAULT_PROFILE_SYSTEMS)) {
       for (const p of systems) {
-        await ctx.db.insert("catalogProfileSystems", { ...p, tenantId: args.tenantId, configuratorId: args.configuratorId, materialKey });
+        await ctx.db.insert("catalogProfileSystems", { ...p, labels: withStandardLabels("profileSystem", p.key, p.labels), tenantId: args.tenantId, configuratorId: args.configuratorId, materialKey });
       }
     }
     for (const s of DEFAULT_SIZES) {
       await ctx.db.insert("catalogSizeConstraints", { ...s, tenantId: args.tenantId, configuratorId: args.configuratorId });
     }
     for (const g of DEFAULT_GLAZING) {
-      await ctx.db.insert("catalogGlazingOptions", { ...g, tenantId: args.tenantId, configuratorId: args.configuratorId });
+      await ctx.db.insert("catalogGlazingOptions", { ...g, labels: withStandardLabels("glazing", g.key, g.labels), tenantId: args.tenantId, configuratorId: args.configuratorId });
     }
     for (const f of DEFAULT_FINISH) {
-      await ctx.db.insert("catalogFinishOptions", { ...f, tenantId: args.tenantId, configuratorId: args.configuratorId });
+      await ctx.db.insert("catalogFinishOptions", { ...f, labels: withStandardLabels("finish", f.key, f.labels), tenantId: args.tenantId, configuratorId: args.configuratorId });
     }
     const tenant = await ctx.db.get(args.tenantId);
     const regionKinds = REGION_CATALOG_KINDS[regionForCountry(tenant?.country).code] ?? [];
@@ -192,6 +193,7 @@ export const seedDefaultCatalog = internalMutation({
       const enabled = h.enabled || regionKinds.includes(h.kind);
       await ctx.db.insert("catalogHardwareOptions", {
         ...h,
+        labels: withStandardLabels(h.kind, h.key, h.labels),
         enabled,
         tenantId: args.tenantId,
         configuratorId: args.configuratorId,

@@ -92,3 +92,13 @@ Oltre al trascinamento, in basso a destra c'è un pad: quattro frecce per **ruot
 - La misura da foto è una **pre-misura**: non sostituisce il rilievo in cantiere.
 - Gli accessori compaiono solo dove il catalogo ha le righe corrispondenti (zanzariere, cassonetti, avvolgibili, persiane).
 - Il wizard non ha catalogo: offre solo colore e vetro.
+
+## Traduzioni del widget (nota)
+
+Il widget parla le sei lingue della piattaforma (it, en, fr, de, nl, ro). Come funziona e cosa lo protegge dai buchi:
+
+- `widget-i18n.ts`: un dizionario per lingua; `tests/widget-i18n-complete.test.ts` fallisce se una lingua non ha un testo o lo lascia in un'altra lingua.
+- `simple-wizard-model.ts`: i testi del percorso guidato (stesse sei lingue, stesse chiavi).
+- Le etichette del catalogo (materiali, vetri, finiture, ferramenta, accessori…) si leggono **per lingua a due lettere** ("en", non "en-US"); mancando una lingua si usa l'inglese, poi l'italiano.
+- `src/shared/standard-labels.ts`: i nomi delle righe standard in rumeno (e, per gli accessori, anche in francese, tedesco e olandese) per i cataloghi creati prima di queste lingue; vale solo finché la riga ha ancora il nome inglese originale (se il rivenditore l'ha rinominata, resta il suo).
+- Le aliquote IVA mostrate al visitatore usano i nomi del dizionario (`vatRateNames`), non più la dicitura italiana/francese del mercato.

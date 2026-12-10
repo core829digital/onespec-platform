@@ -49,6 +49,8 @@ interface Props {
   onEditLeafWidth?: (index: number, mm: number) => void;
   /** Words for the leaf labels: `edit` has "{n}", `invalid` has "{min}" and "{max}". */
   leafText?: { edit: string; invalid: string };
+  /** Accessible name of the drawing. */
+  label?: string;
   /** Finish key (white / anthracite / woodgrain) — overrides the material colour. */
   finish?: string;
   /** Show the light "!" badge + red frame when a leaf is below the safe minimum. */
@@ -75,6 +77,7 @@ export function SpecDrawing({
   onResizeSash,
   onEditLeafWidth,
   leafText = { edit: "Edit the width of leaf {n}", invalid: "Value between {min} and {max} mm" },
+  label = "Dimensioned drawing",
   finish,
   showMinWarnings = true,
   door = false,
@@ -483,7 +486,7 @@ export function SpecDrawing({
       xmlns="http://www.w3.org/2000/svg"
       // With editable dimensions the drawing holds buttons, which an "img" would hide from screen readers and keyboards.
       role={onEditLeafWidth ? "group" : "img"}
-      aria-label="dimension drawing"
+      aria-label={label}
       style={{ width: "100%", maxWidth: 320, height: "auto", touchAction: onResizeSash ? "none" : undefined }}
     >
       {nodes}

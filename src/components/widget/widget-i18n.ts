@@ -1,5 +1,5 @@
-// Ported from the ONESPEC prototype's I18N object. en/it/fr are complete;
-// ro/de/nl fall back to en until translated.
+// Ported from the ONESPEC prototype's I18N object. All six widget languages (it, en, fr, de, nl, ro) are complete: tests/widget-i18n-complete.test.ts
+// fails when a language lacks a text or leaves one in another language.
 
 type Pair = [string, string];
 
@@ -83,6 +83,8 @@ export interface WidgetDict {
   leafEdit: string;
   leafInvalid: string;
   leafHint: string;
+  /** Accessible names of the icon buttons and of the drawing. */
+  a11y: { close: string; remove: string; drawing: string };
   /** Guided (step by step) mode of the public demo. "{n}", "{total}", "{w}", "{h}" are replaced. */
   guide: { modeLabel: string; guided: string; full: string; stepOf: string; steps: [string, string, string]; next: string; back: string; tips: [string, string, string]; lastHint: string };
   fittingTitle: string;
@@ -132,6 +134,8 @@ export interface WidgetDict {
   consentSuffix: string;
   consentRequired: string;
   vatRateLabel: string;
+  /** Names of the VAT rates the markets offer, by rate key (or "key:percent" when one key means different things); the rate itself is added in front. */
+  vatRateNames: Record<string, string>;
   estimateNotContractual: string;
   requestSurveyBtn: string;
   posaUni11673Note: string;
@@ -231,6 +235,7 @@ const en: WidgetDict = {
   leafEdit: "Edit the width of leaf {n}",
   leafInvalid: "Value between {min} and {max} mm",
   leafHint: "Tap a leaf's measurement under the drawing to change it: the others adjust.",
+  a11y: { close: "Close", remove: "Remove", drawing: "Dimensioned drawing" },
   guide: { modeLabel: "Mode", guided: "Guided", full: "Full", stepOf: "Step {n} of {total}", steps: ["Type and size", "Openings and glass", "Profile and finish"], next: "Next", back: "Back", tips: ["Enter the size in mm. A single sash goes up to {w}×{h} mm: beyond that, add a sash.", "Tap a sash in the drawing to change its opening and side. The glass must fit the profile depth: advice appears below.", "Pick profile and colour: the price updates instantly. For a different inside colour turn on “two-colour”."], lastHint: "The price is right here: when you are ready, request the quote." },
   fittingTitle: "Fitting",
   fittingWith: "With fitting",
@@ -277,6 +282,7 @@ const en: WidgetDict = {
   consentSuffix: " and I agree to the processing of my data to receive this quote.",
   consentRequired: "Please accept the privacy notice to continue.",
   vatRateLabel: "VAT rate",
+  vatRateNames: { ordinaria: "Standard rate", ristrutturazione: "Renovation", neuf: "New build", renovation: "Renovation", renovation_energetique: "Energy renovation", standard: "Standard rate", standaard: "Standard rate", regel: "Standard rate", super_reduit: "Super-reduced (by agreement)", "renovation:6": "Renovation (home older than 10 years)" },
   estimateNotContractual: "Indicative estimate — not a binding quote.",
   requestSurveyBtn: "Request an on-site survey",
   posaUni11673Note: "Installation to UNI 11673-1:2017 standard",
@@ -290,6 +296,12 @@ const en: WidgetDict = {
     hr_plus_plus: "HR++ glazing standard; HR+++ triple glazing available",
   },
 };
+
+/** Brand names are trademarks and stay as they are; only the descriptive entry (aluminium + wood) is translated. */
+const brandsWith = (alulegno: string): Record<string, Pair[]> => ({
+  pvc: en.brands.pvc,
+  aluminum: en.brands.aluminum.map(([k, l]): Pair => (k === "alulegno" ? [k, alulegno] : [k, l])),
+});
 
 const it: WidgetDict = {
   ...en,
@@ -306,7 +318,7 @@ const it: WidgetDict = {
   },
   brandLabel: "Marca profilo",
   profileSpec: { chambers: "{n} camere", depth: "profondità {mm} mm", gasketStandard: "guarnizione standard", gasketTriple: "guarnizione tripla", maxGlass: "vetro fino a {mm} mm", noProfiles: "Nessun profilo per questa qualità: scegli un'altra qualità." },
-  brands: en.brands,
+  brands: brandsWith("Alluminio + Legno"),
   widthLabel: "Larghezza (mm)",
   heightLabel: "Altezza (mm)",
   quantityLabel: "Quantità",
@@ -378,6 +390,7 @@ const it: WidgetDict = {
   leafEdit: "Modifica la larghezza dell'anta {n}",
   leafInvalid: "Valore tra {min} e {max} mm",
   leafHint: "Tocca la misura di un'anta sotto il disegno per modificarla: le altre si adattano.",
+  a11y: { close: "Chiudi", remove: "Rimuovi", drawing: "Disegno quotato" },
   guide: { modeLabel: "Modalità", guided: "Guidata", full: "Completa", stepOf: "Passo {n} di {total}", steps: ["Tipo e misure", "Aperture e vetro", "Profilo e finiture"], next: "Avanti", back: "Indietro", tips: ["Inserisci le misure in mm. Un'anta sola arriva a {w}×{h} mm: oltre, aggiungi un'anta.", "Tocca un'anta nel disegno per cambiarne apertura e lato. Il vetro deve stare nella profondità del profilo: i consigli compaiono qui sotto.", "Scegli profilo e colore: il prezzo si aggiorna subito. Per un colore interno diverso dall'esterno attiva «bicolore»."], lastHint: "Il prezzo è qui a fianco: quando sei pronto, richiedi il preventivo." },
   fittingTitle: "Posa",
   fittingWith: "Con posa inclusa",
@@ -422,6 +435,7 @@ const it: WidgetDict = {
   consentSuffix: " e acconsento al trattamento dei miei dati per ricevere questo preventivo.",
   consentRequired: "Per continuare devi accettare l'informativa privacy.",
   vatRateLabel: "Aliquota IVA",
+  vatRateNames: { ordinaria: "Aliquota ordinaria", ristrutturazione: "Ristrutturazione", neuf: "Nuova costruzione", renovation: "Ristrutturazione", renovation_energetique: "Riqualificazione energetica", standard: "Aliquota ordinaria", standaard: "Aliquota ordinaria", regel: "Aliquota ordinaria", super_reduit: "Super-ridotta (su accordo)", "renovation:6": "Ristrutturazione (abitazione con più di 10 anni)" },
   estimateNotContractual: "Stima orientativa · non è un preventivo contrattuale.",
   requestSurveyBtn: "Richiedi un sopralluogo",
   posaUni11673Note: "Posa in opera secondo norma UNI 11673-1:2017",
@@ -451,7 +465,7 @@ const fr: WidgetDict = {
   },
   brandLabel: "Marque du profilé",
   profileSpec: { chambers: "{n} chambres", depth: "profondeur {mm} mm", gasketStandard: "joint standard", gasketTriple: "triple joint", maxGlass: "vitrage jusqu'à {mm} mm", noProfiles: "Aucun profilé pour cette qualité : choisissez une autre qualité." },
-  brands: en.brands,
+  brands: brandsWith("Aluminium + Bois"),
   widthLabel: "Largeur (mm)",
   heightLabel: "Hauteur (mm)",
   quantityLabel: "Quantité",
@@ -475,7 +489,7 @@ const fr: WidgetDict = {
   hardwareColorLabel: "Couleur de la quincaillerie",
   hardwareColors: [["white", "Blanc"], ["silver", "Argenté"], ["bronze", "Bronze"]],
   glazingLabel: "Vitrage",
-  glazing: [["double", "Double vitrage"], ["triple", "Triple vitrage"], ["tripleLowE", "Triple + Low-E + argon"]],
+  glazing: [["double", "Double vitrage"], ["triple", "Triple vitrage"], ["tripleLowE", "Triple vitrage + Low-E + argon"]],
   colorLabel: "Couleur / finition",
   bicolorToggle: "Couleur intérieure différente de l'extérieure (bicolore)",
   colorOutsideLabel: "Couleur / finition extérieure",
@@ -523,6 +537,7 @@ const fr: WidgetDict = {
   leafEdit: "Modifier la largeur du vantail {n}",
   leafInvalid: "Valeur entre {min} et {max} mm",
   leafHint: "Touchez la cote d'un vantail sous le dessin pour la modifier : les autres s'adaptent.",
+  a11y: { close: "Fermer", remove: "Supprimer", drawing: "Dessin coté" },
   guide: { modeLabel: "Mode", guided: "Guidé", full: "Complet", stepOf: "Étape {n} sur {total}", steps: ["Type et dimensions", "Ouvertures et vitrage", "Profilé et finitions"], next: "Suivant", back: "Retour", tips: ["Saisissez les dimensions en mm. Un seul vantail va jusqu'à {w}×{h} mm : au-delà, ajoutez un vantail.", "Touchez un vantail sur le dessin pour changer son ouverture et son côté. Le vitrage doit tenir dans la profondeur du profilé : les conseils s'affichent dessous.", "Choisissez profilé et couleur : le prix se met à jour tout de suite. Pour une couleur intérieure différente, activez « bicolore »."], lastHint: "Le prix est juste à côté : quand vous êtes prêt, demandez le devis." },
   fittingTitle: "Pose",
   fittingWith: "Avec pose",
@@ -567,6 +582,7 @@ const fr: WidgetDict = {
   consentSuffix: " et j'accepte le traitement de mes données pour recevoir ce devis.",
   consentRequired: "Veuillez accepter l'information sur la confidentialité pour continuer.",
   vatRateLabel: "Taux de TVA",
+  vatRateNames: { ordinaria: "Taux normal", ristrutturazione: "Rénovation", neuf: "Neuf", renovation: "Rénovation", renovation_energetique: "Rénovation énergétique", standard: "Taux normal", standaard: "Taux normal", regel: "Taux normal", super_reduit: "Super-réduit (sur accord)", "renovation:6": "Rénovation (logement de plus de 10 ans)" },
   estimateNotContractual: "Estimation indicative — ne constitue pas un devis contractuel.",
   requestSurveyBtn: "Demander un devis gratuit & une visite technique",
   posaUni11673Note: "Pose selon la norme UNI 11673-1:2017",
@@ -596,7 +612,7 @@ const de: WidgetDict = {
   },
   brandLabel: "Profilmarke",
   profileSpec: { chambers: "{n} Kammern", depth: "Bautiefe {mm} mm", gasketStandard: "Standarddichtung", gasketTriple: "Dreifachdichtung", maxGlass: "Glas bis {mm} mm", noProfiles: "Kein Profil für diese Qualität: Wählen Sie eine andere Qualität." },
-  brands: en.brands,
+  brands: brandsWith("Aluminium + Holz"),
   widthLabel: "Breite (mm)",
   heightLabel: "Höhe (mm)",
   quantityLabel: "Anzahl",
@@ -668,6 +684,7 @@ const de: WidgetDict = {
   leafEdit: "Breite von Flügel {n} ändern",
   leafInvalid: "Wert zwischen {min} und {max} mm",
   leafHint: "Tippen Sie unter der Zeichnung auf das Maß eines Flügels, um es zu ändern: die anderen passen sich an.",
+  a11y: { close: "Schließen", remove: "Entfernen", drawing: "Bemaßte Zeichnung" },
   guide: { modeLabel: "Modus", guided: "Geführt", full: "Vollständig", stepOf: "Schritt {n} von {total}", steps: ["Typ und Maße", "Öffnungen und Glas", "Profil und Oberfläche"], next: "Weiter", back: "Zurück", tips: ["Maße in mm eingeben. Ein einzelner Flügel geht bis {w}×{h} mm: darüber einen Flügel hinzufügen.", "Tippen Sie in der Zeichnung auf einen Flügel, um Öffnung und Seite zu ändern. Das Glas muss in die Profiltiefe passen: Hinweise erscheinen darunter.", "Profil und Farbe wählen: der Preis aktualisiert sich sofort. Für eine andere Innenfarbe „zweifarbig“ aktivieren."], lastHint: "Der Preis steht direkt daneben: wenn Sie bereit sind, fordern Sie das Angebot an." },
   fittingTitle: "Montage",
   fittingWith: "Mit Montage",
@@ -692,7 +709,9 @@ const de: WidgetDict = {
   itemsSubtotalLabel: "Artikelsumme",
   grandTotalLabel: "Projektgesamtsumme",
   discountLabel: "Rabatt %",
-  vatRateLabel: "MwSt. %",
+  vatPercentLabel: "MwSt. %",
+  vatRateLabel: "MwSt.-Satz",
+  vatRateNames: { ordinaria: "Regelsatz", ristrutturazione: "Renovierung", neuf: "Neubau", renovation: "Renovierung", renovation_energetique: "Energetische Sanierung", standard: "Regelsatz", standaard: "Regelsatz", regel: "Regelsatz", super_reduit: "Super-ermäßigt (nach Vereinbarung)", "renovation:6": "Renovierung (Wohnung älter als 10 Jahre)" },
   ecobonusToggle: "ECOBONUS",
   ecobonusPercentLabel: "Ecobonus Prozent (%)",
   totalFinalLabel: "Endbetrag nach Förderung",
@@ -741,7 +760,7 @@ const nl: WidgetDict = {
   },
   brandLabel: "Profielmerk",
   profileSpec: { chambers: "{n} kamers", depth: "bouwdiepte {mm} mm", gasketStandard: "standaardafdichting", gasketTriple: "drievoudige afdichting", maxGlass: "glas tot {mm} mm", noProfiles: "Geen profiel voor deze kwaliteit: kies een andere kwaliteit." },
-  brands: en.brands,
+  brands: brandsWith("Aluminium + Hout"),
   widthLabel: "Breedte (mm)",
   heightLabel: "Hoogte (mm)",
   quantityLabel: "Aantal",
@@ -814,6 +833,7 @@ const nl: WidgetDict = {
   leafEdit: "Breedte van vleugel {n} wijzigen",
   leafInvalid: "Waarde tussen {min} en {max} mm",
   leafHint: "Tik onder de tekening op de maat van een vleugel om die te wijzigen: de andere passen zich aan.",
+  a11y: { close: "Sluiten", remove: "Verwijderen", drawing: "Gemaakte tekening met maten" },
   guide: { modeLabel: "Modus", guided: "Begeleid", full: "Volledig", stepOf: "Stap {n} van {total}", steps: ["Type en maten", "Openingen en glas", "Profiel en afwerking"], next: "Volgende", back: "Terug", tips: ["Voer de maten in mm in. Eén vleugel gaat tot {w}×{h} mm: daarboven voegt u een vleugel toe.", "Tik in de tekening op een vleugel om opening en kant te wijzigen. Het glas moet in de profieldiepte passen: adviezen staan eronder.", "Kies profiel en kleur: de prijs wordt direct bijgewerkt. Voor een andere binnenkleur zet u „tweekleurig” aan."], lastHint: "De prijs staat er direct naast: vraag de offerte aan wanneer u klaar bent." },
   fittingTitle: "Montage",
   fittingWith: "Met montage",
@@ -838,9 +858,11 @@ const nl: WidgetDict = {
   itemsSubtotalLabel: "Artikelen subtotaal",
   grandTotalLabel: "Projecttotaal",
   discountLabel: "Korting %",
-  vatRateLabel: "BTW %",
+  vatPercentLabel: "BTW %",
+  vatRateLabel: "BTW-tarief",
+  vatRateNames: { ordinaria: "Standaardtarief", ristrutturazione: "Renovatie", neuf: "Nieuwbouw", renovation: "Renovatie", renovation_energetique: "Energetische renovatie", standard: "Standaardtarief", standaard: "Standaardtarief", regel: "Standaardtarief", super_reduit: "Superverlaagd (in overleg)", "renovation:6": "Renovatie (woning ouder dan 10 jaar)" },
   ecobonusToggle: "ECOBONUS",
-  ecobonusPercentLabel: "Ecobonus percentage (%)",
+  ecobonusPercentLabel: "Ecobonus-percentage (%)",
   totalFinalLabel: "Totaal na korting",
   continueBtn: "+ Nog een raam / balkondeur toevoegen",
   finishBtn: "→ Klaar & offerte aanvragen",
@@ -872,7 +894,161 @@ const nl: WidgetDict = {
   },
 };
  
-const DICTS: Record<string, WidgetDict> = { en, it, fr, de, nl };
+const ro: WidgetDict = {
+  brandName: "Estimator pentru ferestre și uși",
+  tagline: "Preț instant pentru tâmplărie din PVC, lemn și aluminiu",
+  materialPVC: "PVC",
+  materialWood: "Lemn",
+  materialAluminum: "Aluminiu",
+  configTitle: "Configurare",
+  qualityLabel: "Calitatea profilului",
+  quality: {
+    pvc: [["chamber5", "Profil cu 5 camere"], ["chamber6", "Profil cu 6 camere"], ["chamber7", "Profil cu 7 camere (premium)"]],
+    wood: [["pine", "Pin"], ["oak", "Stejar (premium)"]],
+    aluminum: [["standard", "Aluminiu standard"], ["thermalbreak", "Aluminiu cu rupere de punte termică (premium)"]],
+  },
+  brandLabel: "Marca profilului",
+  profileSpec: { chambers: "{n} camere", depth: "adâncime {mm} mm", gasketStandard: "garnitură standard", gasketTriple: "garnitură triplă", maxGlass: "geam de până la {mm} mm", noProfiles: "Niciun profil pentru această calitate: alege o altă calitate." },
+  brands: {
+    pvc: [["aluplast", "Aluplast"], ["rehau", "Rehau"], ["kommerling", "Kömmerling"], ["deceuninck", "Deceuninck"], ["salamander", "Salamander"], ["schuco", "Schüco"], ["gealan", "Gealan"]],
+    aluminum: [["aluprof", "Aluprof"], ["alumil", "Alumil"], ["aliplast", "Aliplast"], ["schuco", "Schüco"], ["reynaers", "Reynaers"], ["cortizo", "Cortizo"], ["exlabesa", "Exlabesa"], ["alulegno", "Aluminiu + Lemn"]],
+  },
+  widthLabel: "Lățime (mm)",
+  heightLabel: "Înălțime (mm)",
+  quantityLabel: "Cantitate",
+  sashCountLabel: "Număr de canaturi",
+  sashCountHint: "Fiecare canat poate avea propriul tip și sens de deschidere și poate fi activat sau dezactivat.",
+  viewNote: 'Deschidere „Stânga” = canatul se deschide de la stânga la dreapta; „Dreapta” = de la dreapta la stânga (văzut din interior, spre exterior). Canatele doar oscilante au un singur mod de deschidere.',
+  frameRules: { fixedMullion: "Montant fix pe toc: necesar între două canate oscilo-batante, un canat doar oscilant sau un canat mobil lângă unul fix.", movableMullion: "Canatul activ (oscilo-batant) poartă mânerul; canatul inactiv, fără mâner, poartă montantul mobil.", slidingFixed: "Culisant cu canat fix: pe seria Aluplast devine un sistem lift-slide sau tilt-slide." },
+  finishPicker: { finish: "Culoare / finisaj", base: "Culori de bază", all: "Toate", search: "Caută culoarea sau codul RAL", none: "Nicio culoare găsită", warranty: "Garanție la culoare {years} ani" },
+  glazingPicker: { depth: "Vitraj: grosimea pachetului", composition: "Compoziția sticlei", double: "Geam dublu", triple: "Geam triplu", advice: { upTo1700: "Recomandat pentru ferestre de până la 1700 mm înălțime.", tooTall: "Float + 3.3.1 este recomandat doar până la 1700 mm înălțime și nu pentru uși de balcon: peste această înălțime alege sticla laminată 3.3.1 + 3.3.1.", doorsOrTall: "Recomandat pentru uși de balcon și uși de intrare, sau pentru înălțimi peste 1700 mm (până la 2700 mm).", tallBeyond: "Înălțime peste 2700 mm: verifică la producător dacă această sticlă este fezabilă.", entryDoors: "Panoul decorativ este recomandat pentru ușile de intrare principale." } },
+  singleSashCapHint: "Elementele cu un singur canat sunt limitate la 1200×2800 mm.",
+  sashLabel: "Canat",
+  handleHeightLabel: "Înălțimea mânerului",
+  whatsappShare: "Trimite rezumatul pe WhatsApp",
+  sashActiveOn: "Activ",
+  sashActiveOff: "Inactiv",
+  openingTypeLabel: "Tip de deschidere",
+  sashTypes: [["fix", "Fix"], ["classic", "Clasic (batant)"], ["tiltturn", "Oscilo-batant"], ["sliding", "Culisant"]],
+  directionLabel: "Deschidere",
+  directions: [["left", "Stânga (de la stânga la dreapta)"], ["right", "Dreapta (de la dreapta la stânga)"]],
+  hardwareLabel: "Feronerie (mânere și balamale)",
+  hardwareBrands: [["maco", "MACO"], ["roto", "ROTO"], ["siegenia", "Siegenia"]],
+  hardwareColorLabel: "Culoarea feroneriei",
+  hardwareColors: [["white", "Alb"], ["silver", "Argintiu"], ["bronze", "Bronz"]],
+  glazingLabel: "Vitraj",
+  glazing: [["double", "Geam dublu"], ["triple", "Geam triplu"], ["tripleLowE", "Triplu + Low-E + argon"]],
+  colorLabel: "Culoare / finisaj",
+  bicolorToggle: "Culoare diferită în interior față de exterior (bicolor)",
+  colorOutsideLabel: "Culoare / finisaj exterior",
+  colorInsideLabel: "Culoare / finisaj interior",
+  faceInside: "Față interioară",
+  faceOutside: "Față exterioară",
+  color: [["white", "Alb standard"], ["ral", "Culoare RAL"], ["woodeffect", "Folie imitație lemn"]],
+  insectScreenLabel: "Adaugă plasă anti-insecte",
+  insectScreenTypeLabel: "Tipul plasei",
+  insectScreenTypes: [["cerniera", "Plasă batantă pe balamale"], ["molla", "Plasă tip rolă (cu arc)"], ["plissettata", "Plasă plisată"], ["carrarmato", "Plasă ranforsată pentru trafic intens"]],
+  insectScreenColorLabel: "Culoarea plasei",
+  insectScreenColors: [["white", "Alb"], ["brown", "Maro"], ["woodeffect", "Imitație lemn"], ["other", "Altă culoare"]],
+  installationLabel: "Montaj (montaggio)",
+  installationOptions: [["classico", "Montaj clasic"], ["posaClima", "Montaj Posa Clima"]],
+  regionOptionLabels: {
+    poseType: "Tip de montaj",
+    ventilationGrille: "Grilă de ventilație",
+    voletRoulant: "Jaluzea rulabilă",
+    warmEdge: "Distanțier warm-edge",
+    profileDepth: "Adâncimea profilului",
+    cornerJoint: "Îmbinare de colț",
+    ugTier: "Vitraj (Ug)",
+    colorPreset: "Culoare",
+    inmeetservice: "Serviciu de măsurare",
+    sunProtection: "Protecție solară (jaluzea rulabilă / storuri)",
+    securityClass: "Rezistență la efracție",
+    montageSystem: "Sistem de montaj",
+  },
+  productTypeLabel: "Tip de produs",
+  productTypeWindow: "Fereastră",
+  productTypeDoor: "Ușă de balcon",
+  thresholdNote: "→ prag din aluminiu de 18 mm inclus",
+  diagramTitle: "Desen tehnic",
+  diagramViewLabel: "Vedere: interior → exterior",
+  diagramLegend: "Triunghi = sensul de deschidere (batant/oscilant), săgeată dreaptă = sensul de culisare",
+  diagramClickHint: "Apasă pe un canat din desen pentru a-l modifica",
+  summaryTitle: "Estimare",
+  summaryArea: "Suprafață",
+  summaryPerimeter: "Perimetrul tocului",
+  summaryMaterialCost: "Material și manoperă",
+  summaryProfileCost: "Profil / toc",
+  summaryOptionsCost: "Opțiuni",
+  summaryTotal: "Total estimat cu TVA inclus",
+  summaryNet: "Valoare netă (fără TVA)",
+  summaryVat: "TVA {n}%",
+  leafEdit: "Modifică lățimea canatului {n}",
+  leafInvalid: "Valoare între {min} și {max} mm",
+  leafHint: "Atinge cota unui canat sub desen pentru a o modifica: celelalte se adaptează.",
+  a11y: { close: "Închide", remove: "Elimină", drawing: "Desen cotat" },
+  guide: { modeLabel: "Mod", guided: "Ghidat", full: "Complet", stepOf: "Pasul {n} din {total}", steps: ["Tip și dimensiuni", "Deschideri și sticlă", "Profil și finisaj"], next: "Înainte", back: "Înapoi", tips: ["Introdu dimensiunile în mm. Un singur canat poate ajunge la {w}×{h} mm: peste această valoare adaugă un canat.", "Atinge un canat în desen pentru a-i schimba deschiderea și sensul. Sticla trebuie să se potrivească adâncimii profilului: sfatul apare mai jos.", "Alege profilul și culoarea: prețul se actualizează instant. Pentru o culoare diferită în interior activează „bicolor”."], lastHint: "Prețul este chiar aici: când ești gata, cere oferta." },
+  fittingTitle: "Montaj",
+  fittingWith: "Cu montaj",
+  fittingWithout: "Doar furnizare",
+  fittingIncludedLine: "Montajul este inclus în preț",
+  fittingExcludedLine: "Doar furnizare: clientul montează ferestrele singur",
+  disposalTitle: "Evacuare",
+  disposalWith: "Evacuarea ferestrelor vechi",
+  disposalWithout: "Mă ocup eu",
+  disposalPerPieceHint: "{price} pe bucată",
+  disposalPerJobHint: "{price} pe lucrare, indiferent de numărul de bucăți",
+  disposalIncludedLine: "Evacuarea ferestrelor vechi inclusă în preț",
+  disposalExcludedLine: "Evacuarea ferestrelor vechi: în grija clientului",
+  disposalInNet: "din care evacuarea ferestrelor vechi",
+  controtelaioLabel: "Contra-toc (controtelaio)",
+  controtelaioNone: "Fără contra-toc",
+  controtelaioSheet: "Desenul tehnic al contra-tocului",
+  controtelaioSummary: "Contra-toc",
+  perUnit: "pe bucată",
+  units: "bucăți",
+  projectItemsTitle: "Elementele proiectului",
+  itemsSubtotalLabel: "Subtotal elemente",
+  grandTotalLabel: "Total general al proiectului",
+  discountLabel: "Reducere %",
+  vatPercentLabel: "TVA %",
+  ecobonusToggle: "ECOBONUS",
+  ecobonusPercentLabel: "Procent Ecobonus (%)",
+  totalFinalLabel: "Total după Ecobonus",
+  continueBtn: "+ Adaugă o altă fereastră / ușă de balcon",
+  finishBtn: "→ Finalizează și cere oferta",
+  leadNameLabel: "Nume",
+  leadEmailLabel: "E-mail",
+  leadPhoneLabel: "Telefon",
+  leadMessageLabel: "Mesaj (opțional)",
+  leadError: "Introdu o adresă de e-mail validă.",
+  submitBtn: "Trimite cererea de ofertă",
+  submitting: "Se trimite…",
+  successTitle: "Cerere trimisă",
+  successBody: "Mulțumim — te vom contacta în scurt timp cu o ofertă detaliată.",
+  uwLabel: "Valoare U (orientativă)",
+  footerDisclaimer: "Estimare cu titlu ilustrativ. Prețul final se confirmă după măsurătoarea la fața locului.",
+  consentPrefix: "Am citit",
+  consentLink: "nota de informare privind confidențialitatea",
+  consentSuffix: " și sunt de acord cu prelucrarea datelor mele pentru a primi această ofertă.",
+  consentRequired: "Acceptă nota de informare privind confidențialitatea pentru a continua.",
+  vatRateLabel: "Cota TVA",
+  vatRateNames: { ordinaria: "Cotă standard", ristrutturazione: "Renovare", neuf: "Construcție nouă", renovation: "Renovare", renovation_energetique: "Renovare energetică", standard: "Cotă standard", standaard: "Cotă standard", regel: "Cotă standard", super_reduit: "Super-redusă (la cerere)", "renovation:6": "Renovare (locuință mai veche de 10 ani)" },
+  estimateNotContractual: "Estimare orientativă — nu reprezintă o ofertă fermă.",
+  requestSurveyBtn: "Cere o măsurătoare la fața locului",
+  posaUni11673Note: "Montaj conform standardului UNI 11673-1:2017",
+  compliance: {
+    posa_uni_11673: "Montaj conform standardului UNI 11673-1:2017",
+    rge: "Instalator certificat RGE — eligibil pentru ajutoarele franceze pentru eficiență energetică",
+    dtu_36_5: "Montaj conform DTU 36.5 (montarea ferestrelor)",
+    ventilation_grille: "Grilă de ventilație impusă de reglementarea belgiană (EPB)",
+    warm_edge: "Distanțier warm-edge disponibil la cerere",
+    hvl_verbinding: "Îmbinare de colț sudată la 90° HVL",
+    hr_plus_plus: "Geam HR++ standard; geam triplu HR+++ disponibil",
+  },
+};
+
+const DICTS: Record<string, WidgetDict> = { en, it, fr, de, nl, ro };
 
 export function getDict(lang: string): WidgetDict {
   return DICTS[lang] ?? en;
@@ -890,4 +1066,11 @@ export const LOCALE_CFG: Record<string, { locale: string; currency: string }> = 
 export function labelFromList(list: [string, string][], key: string): string {
   const found = list.find((x) => x[0] === key);
   return found ? found[1] : key;
+}
+
+/** A VAT rate as the visitor reads it, in the widget's language ("VAT 22% · Standard rate"); the market's own wording when a rate is not known here. */
+export function vatOptionLabel(dict: WidgetDict, locale: string, rate: { key: string; percent: number; label: string }): string {
+  const name = dict.vatRateNames[`${rate.key}:${rate.percent}`] ?? dict.vatRateNames[rate.key];
+  if (!name) return rate.label;
+  return `${dict.summaryVat.replace("{n}", new Intl.NumberFormat(locale).format(rate.percent))} · ${name}`;
 }

@@ -11,7 +11,7 @@ import type { ProjectItem } from "@/shared/pricing";
 import { SINGLE_SASH_MAX_HEIGHT, SINGLE_SASH_MAX_WIDTH, DIM_ABS_MAX } from "@/shared/widget-types";
 import type { RegionCode } from "@/convex/lib/regions";
 
-export type WizardLang = "it" | "en" | "fr" | "de" | "nl";
+export type WizardLang = "it" | "en" | "fr" | "de" | "nl" | "ro";
 export type WizardRegion = RegionCode;
 
 export type WorkKey = "renovation" | "new";
@@ -37,7 +37,7 @@ export const PRODUCT_KEYS: ProductKey[] = ["finestra1", "finestra2", "porta1", "
 export const COLOUR_KEYS: ColourKey[] = ["white", "woodgrain", "custom"];
 export const GLAZING_KEYS: GlazingKey[] = ["double", "triple"];
 export const FRAME_KEYS: FrameKey[] = ["straight", "reno40", "reno65"];
-export const WIZARD_LANGS: WizardLang[] = ["it", "en", "fr", "de", "nl"];
+export const WIZARD_LANGS: WizardLang[] = ["it", "en", "fr", "de", "nl", "ro"];
 export const WIZARD_REGIONS: WizardRegion[] = ["IT", "FR", "BE", "NL", "DE", "LU"];
 
 /** Submission error codes returned by /api/widget/quote (plus client-side ones). */
@@ -555,9 +555,100 @@ const nl: WizardCopy = {
   },
 };
 
-const COPY: Record<WizardLang, WizardCopy> = { it, en, fr, de, nl };
+const ro: WizardCopy = {
+  title: "Ofertă ferestre PVC",
+  steps: [
+    "1. Tipul lucrării",
+    "2. Tipul de produs și dimensiuni aproximative",
+    "3. Finisaj și performanță energetică",
+    "4. Servicii și facilități",
+    "5. Unde trimitem estimarea?",
+  ],
+  next: "Înainte",
+  send: "Trimite cererea",
+  back: "Înapoi",
+  errWork: "Selectează tipul lucrării pentru a continua.",
+  errProduct: "Selectează tipul de produs.",
+  errColour: "Selectează o culoare pentru a continua.",
+  errRequired: "Completează toate câmpurile obligatorii.",
+  work: { renovation: "Înlocuire / Renovare", new: "Construcție nouă" },
+  productLabel: "Tip de produs",
+  productPlaceholder: "Selectează un tip…",
+  products: {
+    finestra1: "Fereastră cu un canat",
+    finestra2: "Fereastră cu două canate",
+    porta1: "Ușă de balcon",
+    scorrevole: "Ușă culisantă (HST/HKS)",
+    pannello: "Oblon / Jaluzea",
+  },
+  width: "Lățime (cm)",
+  height: "Înălțime (cm)",
+  measureDisclaimer: "* Dimensiunile definitive se stabilesc la măsurătoarea tehnică.",
+  colourLabel: "Culoarea profilului",
+  bicolorToggle: "Culoare interioară diferită de cea exterioară (bicolor)",
+  colourInsideLabel: "Culoare interioară",
+  colours: { white: "Alb standard", woodgrain: "Imitație lemn", custom: "Culoare uni / RAL" },
+  glazingLabel: "Tip de geam",
+  glazings: { double: "Geam dublu (izolare standard)", triple: "Geam triplu (izolare maximă)" },
+  frameLabel: "Tip de toc",
+  frames: {
+    straight: "Toc drept (standard)",
+    reno40: "Toc de renovare, aripă de 40 mm",
+    reno65: "Toc de renovare, aripă de 65 mm",
+  },
+  disposal: "Demontarea și evacuarea ferestrelor vechi",
+  installation: "Montaj calificat",
+  incentiveLabel: "Interesat de facilități fiscale și ajutoare",
+  incentivePlaceholder: "Selectează o opțiune…",
+  incentives: {
+    it_bonus_casa: "Bonus Casa (renovare)",
+    it_ecobonus: "Ecobonus (eficiență energetică)",
+    fr_maprimerenov: "MaPrimeRénov'",
+    fr_cee: "Certificate de economii de energie CEE",
+    fr_tva_55: "TVA redus 5,5%",
+    be_primes: "Granturi regionale",
+    be_tva_6: "TVA 6% (locuință mai veche de 10 ani)",
+    nl_isde: "Subvenția ISDE",
+    de_beg: "BEG (BAFA/KfW)",
+    de_35c: "Reducere fiscală §35c EStG",
+    lu_klimabonus: "Klimabonus",
+    advice: "Aș dori consiliere privind facilitățile disponibile",
+  },
+  summary: "Rezumatul selecției:",
+  name: "Nume complet *",
+  email: "E-mail *",
+  phone: "Telefon *",
+  postal: "Cod poștal / localitatea lucrării *",
+  successTitle: "Cerere trimisă cu succes!",
+  successBody: "Mulțumim, {name}. Te vom contacta în scurt timp cu estimarea detaliată.",
+  yes: "da",
+  no: "nu",
+  notes: {
+    work: "Lucrare",
+    product: "Produs",
+    measure: "dimensiune indicată de client",
+    colour: "Culoare",
+    colourInside: "Culoare interioară",
+    glazing: "Geam",
+    frame: "Toc",
+    disposal: "Evacuarea ferestrelor vechi",
+    installation: "Montaj calificat solicitat",
+    incentive: "Facilitate",
+    postal: "Cod poștal/localitate",
+    none: "nespecificat",
+  },
+  errors: {
+    RATE_LIMITED: "Prea multe cereri într-un timp scurt. Încearcă din nou peste câteva minute.",
+    TURNSTILE_FAILED: "Verificarea de securitate a eșuat. Reîncarcă pagina și încearcă din nou.",
+    NOT_FOUND: "Acest configurator nu mai este disponibil.",
+    VALIDATION: "Unele date nu sunt valide. Verifică dimensiunile și încearcă din nou.",
+    GENERIC: "Trimiterea a eșuat. Verifică conexiunea și încearcă din nou.",
+  },
+};
 
-/** Visitor copy; unsupported widget languages (e.g. "ro") fall back to English like the full widget. */
+const COPY: Record<WizardLang, WizardCopy> = { it, en, fr, de, nl, ro };
+
+/** Visitor copy; a language the widget does not know falls back to English. */
 export function wizardCopy(lang: string): WizardCopy {
   return COPY[lang as WizardLang] ?? COPY.en;
 }

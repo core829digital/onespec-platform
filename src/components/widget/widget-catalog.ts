@@ -6,6 +6,7 @@
 import type { Material, Pricing } from "./widget-pricing";
 import { defaultConfig, defaultPricing } from "./widget-pricing";
 import type { WidgetDict } from "./widget-i18n";
+import { standardLabel } from "@/shared/standard-labels";
 import { REGION_FLAT_OPTION_KINDS } from "@/shared/pricing";
 import { glazingPackageRows } from "@/shared/glazing-packages";
 import { glazingForProfile, nearestFittingGlazing, normalizeCatalog, profileQualityKey, profileSpec, qualityTiersFor, type ProfileSpec } from "@/shared/catalog-rules";
@@ -76,8 +77,17 @@ export interface WidgetCatalog {
 
 const CANONICAL_MATERIALS: Material[] = ["pvc", "wood", "aluminum"];
 
-const label = (labels: Labels, locale: string, fallback: string) =>
-  labels?.[locale] ?? labels?.it ?? labels?.en ?? fallback;
+/** The two-letter language of a locale tag ("en-US" -> "en"): the catalogue keys its labels by language, not by region. */
+export const languageOf = (locale: string): string => locale.slice(0, 2).toLowerCase();
+
+/**
+ * The label of a row in the visitor's language. A row of the standard catalogue that has no label in that language yet (Romanian was
+ * added after the catalogues were seeded) is read from the table of standard names; then English, then Italian.
+ */
+const label = (labels: Labels, locale: string, fallback: string, scope?: string, key?: string) => {
+  const lang = languageOf(locale);
+  return labels?.[lang] ?? (key !== undefined ? standardLabel(scope, key, lang, labels) : undefined) ?? labels?.en ?? labels?.it ?? fallback;
+};
 
 const bySort = <T extends { sortOrder?: number }>(a: T, b: T) =>
   (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
@@ -85,11 +95,11 @@ const bySort = <T extends { sortOrder?: number }>(a: T, b: T) =>
 const enabled = <T extends { enabled?: boolean }>(r: T) => r.enabled !== false;
 
 /** `[key, label]` pairs from a catalogue table, or `null` when it's empty. */
-function pairsFrom(rows: Row[] | undefined, locale: string, keepOrder = false): [string, string][] | null {
+function pairsFrom(rows: Row[] | undefined, locale: string, keepOrder = false, scope?: string): [string, string][] | null {
   if (!rows || rows.length === 0) return null;
   const list = keepOrder ? rows.filter(enabled) : rows.filter(enabled).sort(bySort);
   if (list.length === 0) return null;
-  return list.map((r) => [r.key, label(r.labels, locale, r.key)]);
+  return list.map((r) => [r.key, label(r.labels, locale, r.key, (r as { kind?: string; category?: string }).kind ?? (r as { category?: string }).category ?? scope, r.key)]);
 }
 
 export interface FinishMeta {
@@ -170,6 +180,8 @@ export function catalogOptions(
               m.labels,
               locale,
               m.key === "pvc" ? dict.materialPVC : m.key === "wood" ? dict.materialWood : dict.materialAluminum,
+              "material",
+              m.key,
             ),
             swatch: SWATCH[m.key as Material] ?? "#E6E9EA",
           }))
@@ -184,9 +196,9 @@ export function catalogOptions(
   for (const m of CANONICAL_MATERIALS) {
     const tiers = cat?.qualityTiers?.filter((q) => q.materialKey === m);
     // Chamber tiers read 5, 6, 7 whatever order they were created in.
-    quality[m] = (tiers && tiers.length > 0 ? pairsFrom(qualityTiersFor({ qualityTiers: tiers as unknown as CatalogPayload["qualityTiers"] }, m) as unknown as Row[], locale, true) : null) ?? dict.quality[m] ?? [];
+    quality[m] = (tiers && tiers.length > 0 ? pairsFrom(qualityTiersFor({ qualityTiers: tiers as unknown as CatalogPayload["qualityTiers"] }, m) as unknown as Row[], locale, true, "quality") : null) ?? dict.quality[m] ?? [];
     const systems = cat?.profileSystems?.filter((p) => p.materialKey === m);
-    profileSystems[m] = pairsFrom(systems, locale) ?? dict.brands[m] ?? [];
+    profileSystems[m] = pairsFrom(systems, locale, false, "profileSystem") ?? dict.brands[m] ?? [];
   }
 
   return {
@@ -201,11 +213,11 @@ export function catalogOptions(
         (cat?.profileSystems ?? [])
           .filter((r) => r.materialKey === m && enabled(r))
           .sort(bySort)
-          .map((r) => ({ key: r.key, label: label(r.labels, locale, r.key), qualityKey: profileQualityKey(r), standardKey: r.standardKey, spec: profileSpec(r) })),
+          .map((r) => ({ key: r.key, label: label(r.labels, locale, r.key, "profileSystem", r.key), qualityKey: profileQualityKey(r), standardKey: r.standardKey, spec: profileSpec(r) })),
       ]),
     ),
-    glazing: pairsFrom(cat?.glazing, locale) ?? [...dict.glazing, ...glazingPackageRows().map((r): [string, string] => [r.key, r.labels[locale] ?? r.labels.en])],
-    color: pairsFrom(cat?.finish, locale) ?? dict.color,
+    glazing: pairsFrom(cat?.glazing, locale, false, "glazing") ?? [...dict.glazing, ...glazingPackageRows().map((r): [string, string] => [r.key, r.labels[languageOf(locale)] ?? r.labels.en])],
+    color: pairsFrom(cat?.finish, locale, false, "finish") ?? dict.color,
     colorMeta: Object.fromEntries(
       (cat?.finish ?? []).filter(enabled).map((f): [string, FinishMeta] => [
         f.key,

@@ -6,5 +6,5 @@
 export const APP_LOCALES = ["it", "en", "fr", "de", "nl", "ro"] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
 
-export const WIDGET_LEAD_LOCALES = ["it", "en", "fr", "nl", "de"] as const satisfies readonly AppLocale[];
+export const WIDGET_LEAD_LOCALES = ["it", "en", "fr", "nl", "de", "ro"] as const satisfies readonly AppLocale[];
 export type WidgetLeadLocale = (typeof WIDGET_LEAD_LOCALES)[number];
