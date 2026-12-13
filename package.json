@@ -38,7 +38,7 @@
     "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
-    "convex": "^1.47.0",
+    "convex": "^1.51.2",
     "date-fns": "^4.1.0",
     "fflate": "^0.8.3",
     "file-saver": "^2.0.5",
