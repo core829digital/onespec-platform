@@ -301,6 +301,10 @@ export function SimpleWizardWidget({
         accent={accent}
         onColour={(k) => { setColour(k); if (colourInside === k) setColourInside(""); }}
         onGlazing={setGlazing}
+        onSize={(w, h) => {
+          setLarghezza(String(Math.round(w / 10)));
+          setAltezza(String(Math.round(h / 10)));
+        }}
         onClose={() => setView3d(false)}
         publicId={configurator.publicId}
       />

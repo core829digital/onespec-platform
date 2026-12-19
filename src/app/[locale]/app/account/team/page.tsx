@@ -135,6 +135,9 @@ export default function TeamPage() {
         </p>
       ) : null}
 
+      {/* The teams and invitations of an admin arrive with the membership: room is kept for them, so the member list does not jump down. */}
+      {me === undefined ? <div aria-hidden="true" className="h-[26rem] animate-pulse rounded-xl bg-[var(--color-bg-alt)]/60" /> : null}
+
       {isAdmin && tenantId ? (
         <>
           <section className="space-y-3">

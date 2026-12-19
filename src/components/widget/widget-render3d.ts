@@ -2,6 +2,7 @@
 import { finishStyle, hardwareFill } from "@/lib/drawing/finishes";
 import type { StudioSwatch } from "@/components/render3d/studio-fields";
 import { REGION_FLAT_OPTION_KINDS } from "@/shared/pricing";
+import { leafTransoms } from "@/shared/transoms";
 import { boxHeightFrom, glassLookFor, louvresAdjustable, rollerKindFrom, screenKindFrom, type Accessories3D, type Window3DInput } from "@/lib/render3d/model";
 import type { SashKind } from "@/shared/sash-rules";
 import type { ConfigState } from "./widget-pricing";
@@ -56,6 +57,7 @@ export function accessories3dFromState(state: ConfigState, options: WidgetOption
 export function window3dFromState(state: ConfigState, options: WidgetOptions, colorKey: string): Window3DInput {
   const meta = options.colorMeta[colorKey];
   const fill = meta?.hex ?? finishStyle(colorKey).fill;
+  const withBars = (state.transoms?.length ?? 0) > 0 || state.sashes.some((s) => (s.transoms?.length ?? 0) > 0);
   const row = options.profileRows[state.material]?.find((r) => r.key === (state.material === "pvc" || state.material === "aluminum" ? state.brand[state.material] : ""));
   return {
     widthMm: state.width,
@@ -76,6 +78,8 @@ export function window3dFromState(state: ConfigState, options: WidgetOptions, co
       handleHeightMm: s.handleHeightMm,
       hardwareHex: hardwareFill(s.hardwareColor),
       main: s.main,
+      // The bars each leaf carries (its own, or the piece's); only a piece from the quote editor has any.
+      ...(withBars ? { transomsMm: leafTransoms(state.height, s, state.transoms) } : {}),
     })),
   };
 }

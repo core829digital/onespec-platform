@@ -97,3 +97,40 @@ describe("simple wizard -> 3D preview", () => {
     rig.dispose();
   });
 });
+
+describe("horizontal bars (traversi) reach the 3D window", () => {
+  test("each leaf carries its own bars, or the piece's when it has none", () => {
+    const model = window3dFromState(itemToState(item, options), options, "white");
+    expect(model.sashes[0].transomsMm).toEqual([700]); // the leaf's own
+    expect(model.sashes[1].transomsMm).toEqual([900]); // the piece's
+  });
+
+  test("a piece without bars is described without them (nothing to draw, nothing to compare)", () => {
+    const plain: ProjectItem = { ...item, transoms: undefined, sashes: item.sashes.map((s) => ({ ...s, transoms: undefined })) };
+    const model = window3dFromState(itemToState(plain, options), options, "white");
+    expect(model.sashes.every((s) => s.transomsMm === undefined)).toBe(true);
+  });
+
+  test("the bar is built on the leaf and moves with it; the leaf without bars has none", () => {
+    const model = window3dFromState(itemToState(item, options), options, "white");
+    const withBars = buildWindow3D(model);
+    const without = buildWindow3D({ ...model, sashes: model.sashes.map((s) => ({ ...s, transomsMm: undefined })) });
+    const count = (o: { group: { traverse: (f: (c: unknown) => void) => void } }) => {
+      let n = 0;
+      o.group.traverse(() => n++);
+      return n;
+    };
+    expect(count(withBars)).toBeGreaterThan(count(without));
+  });
+
+  test("bars off the leaf's glass (too close to the frame) are not drawn", () => {
+    const model = window3dFromState(itemToState(item, options), options, "white");
+    const crowded = buildWindow3D({ ...model, sashes: model.sashes.map((s) => ({ ...s, transomsMm: [20, 1490] })) });
+    const empty = buildWindow3D({ ...model, sashes: model.sashes.map((s) => ({ ...s, transomsMm: [] })) });
+    let a = 0;
+    let b = 0;
+    crowded.group.traverse(() => a++);
+    empty.group.traverse(() => b++);
+    expect(a).toBe(b);
+  });
+});

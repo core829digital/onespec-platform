@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import type { Doc } from "@/convex/_generated/dataModel";
-import { Sidebar } from "./sidebar";
+import { Sidebar, SidebarPlaceholder } from "./sidebar";
 import { Topbar } from "./topbar";
 import { MobileNav } from "./mobile-nav";
 import { BottomIsland } from "./bottom-island";
@@ -17,9 +17,12 @@ import { DemoBanner } from "@/demo/demo-banner";
 
 export function AppShell({
   tenant,
+  sidebarCollapsed = false,
   children,
 }: {
   tenant: Doc<"tenants">;
+  /** The sidebar's state as the cookie remembers it, so the server draws the right width. */
+  sidebarCollapsed?: boolean;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,8 +44,8 @@ export function AppShell({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_-10%_-10%,color-mix(in_oklab,var(--color-mint)_14%,transparent),transparent),radial-gradient(40rem_30rem_at_110%_110%,color-mix(in_oklab,var(--color-mint)_8%,transparent),transparent)]"
       />
-      <Suspense fallback={null}>
-        <Sidebar tenant={tenant} />
+      <Suspense fallback={<SidebarPlaceholder collapsed={sidebarCollapsed} />}>
+        <Sidebar tenant={tenant} initialCollapsed={sidebarCollapsed} />
         <MobileNav tenant={tenant} open={mobileOpen} onClose={() => setMobileOpen(false)} />
       </Suspense>
       <div className="relative flex h-dvh min-w-0 flex-1 flex-col">

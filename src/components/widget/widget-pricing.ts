@@ -29,6 +29,8 @@ export interface Sash {
   handleHeightMm?: number;
   /** The principal leaf of a piece that came from the quote editor (the widget itself does not set it). */
   main?: boolean;
+  /** Horizontal bars of THIS leaf (heights from the sill, mm), from the quote editor; absent = the piece's bars. */
+  transoms?: number[];
 }
 
 export interface ConfigState {
@@ -40,6 +42,8 @@ export interface ConfigState {
   height: number;
   quantity: number;
   sashes: Sash[];
+  /** Horizontal bars of the piece (heights from the sill, mm), from the quote editor; the widget itself has none. */
+  transoms?: number[];
   glazing: string;
   color: string;
   /** Finish of the inside face for a bicolour piece; "" = the same finish on both faces. */

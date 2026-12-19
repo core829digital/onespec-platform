@@ -4038,6 +4038,20 @@
       "resendUnreachable": {
         "text": "Resend did not answer this check.",
         "fix": "It may be temporary: press “Check again”."
+      },
+      "turnstileEnforceOk": {
+        "text": "The bot check is active on sign-in and sign-up."
+      },
+      "turnstileNotEnforced": {
+        "text": "TURNSTILE_SECRET is set, but the bot check is NOT active on sign-in, sign-up and password reset (TURNSTILE_ENFORCE_AUTH is not 1).",
+        "fix": "Check the site shows the Turnstile box (NEXT_PUBLIC_TURNSTILE_SITE_KEY on Vercel), then set TURNSTILE_ENFORCE_AUTH=1 on Convex."
+      },
+      "authSiteOk": {
+        "text": "Sign-in address (CONVEX_SITE_URL) is set."
+      },
+      "authSiteMissing": {
+        "text": "CONVEX_SITE_URL is missing: user sign-in cannot work.",
+        "fix": "On Convex set CONVEX_SITE_URL to the deployment's .convex.site address (Dashboard → Settings → URL)."
       }
     },
     "finalTest": {

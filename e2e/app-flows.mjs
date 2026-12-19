@@ -76,6 +76,18 @@ async function newSession(browser, token, refresh, device = {}) {
   return { context, problems };
 }
 
+/** Width and height of a JPEG buffer (from its start-of-frame marker). */
+function jpegSize(buf) {
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
 let failShots = 0;
 /** True when a screenshot of the element is not (nearly) one flat colour: the 3D really drew something. */
 async function drewSomething(page, testId) {
@@ -421,6 +433,16 @@ async function main() {
       }
       await page.waitForTimeout(1500);
       await page.screenshot({ path: "/tmp/claude-0/-home-user-onespec-platform/23a5a032-5578-51f2-a280-6f8227fc4989/scratchpad/lite.png" });
+      // The saved picture is sharper than the screen: drawn again at a high resolution, and the screen keeps working afterwards.
+      if (hasGl && (await page.getByTestId("r3d-save").count())) {
+        const box = await page.getByTestId("render3d-canvas").boundingBox();
+        const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByTestId("r3d-save").click()]);
+        const file = await download.path();
+        const size = jpegSize(require("node:fs").readFileSync(file));
+        if (!size) throw new Error("the saved picture is not a JPEG");
+        if (size.width < box.width * 1.4) throw new Error(`the saved picture is only ${size.width} px wide for a ${Math.round(box.width)} px screen`);
+        if (!(await drewSomething(page, "render3d-canvas"))) throw new Error("the screen was left empty after saving");
+      }
       // The on-screen arrows: holding one moves the view (the picture changes), letting go stops it.
       if (hasGl && (await page.getByTestId("r3d-nav").count())) {
         const shot = () => page.getByTestId("render3d-canvas").screenshot().then((b) => b.toString("base64"));

@@ -4038,6 +4038,20 @@
       "resendUnreachable": {
         "text": "Resend nu a răspuns la această verificare.",
         "fix": "Poate fi temporar: apasă „Verifică din nou”."
+      },
+      "turnstileEnforceOk": {
+        "text": "Protecția anti-bot este activă la autentificare și înregistrare."
+      },
+      "turnstileNotEnforced": {
+        "text": "TURNSTILE_SECRET este setat, dar protecția anti-bot NU este activă la autentificare, înregistrare și resetarea parolei (TURNSTILE_ENFORCE_AUTH nu este 1).",
+        "fix": "Verifică dacă site-ul afișează caseta Turnstile (NEXT_PUBLIC_TURNSTILE_SITE_KEY pe Vercel), apoi setează TURNSTILE_ENFORCE_AUTH=1 pe Convex."
+      },
+      "authSiteOk": {
+        "text": "Adresa de autentificare (CONVEX_SITE_URL) este setată."
+      },
+      "authSiteMissing": {
+        "text": "Lipsește CONVEX_SITE_URL: autentificarea utilizatorilor nu poate funcționa.",
+        "fix": "Pe Convex setează CONVEX_SITE_URL la adresa .convex.site a distribuției (Dashboard → Settings → URL)."
       }
     },
     "finalTest": {

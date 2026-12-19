@@ -5,8 +5,11 @@
  * here is therefore a thin facade: calls made before the real libraries are loaded are queued (in order) and replayed the moment
  * they arrive. Nothing is lost, nothing blocks the first paint.
  *
- * The libraries are loaded (a) once the page has finished loading and the browser is idle, or (b) immediately when something
- * reports an error, so crash reports are never delayed on purpose. The consent rules live in monitoring-init.ts and are unchanged.
+ * Two lazy modules, because they have two different rules:
+ *  - Sentry (crash reports, monitoring-init.ts): loaded once the page has finished loading and the browser is idle, or immediately when
+ *    something reports an error, so crash reports are never delayed on purpose.
+ *  - PostHog + Sentry Replay (tracking, monitoring-consent.ts): downloaded only when the visitor has accepted the cookie banner. Until
+ *    then analytics calls wait in the queue (a PostHog that is opted out would drop them anyway) and nothing of it is fetched.
  */
 
 type SentryFn = "captureException" | "captureMessage" | "addBreadcrumb";
@@ -14,11 +17,15 @@ type PostHogFn = "capture" | "captureException" | "identify" | "reset";
 type Call = { lib: "sentry"; fn: SentryFn; args: unknown[] } | { lib: "posthog"; fn: PostHogFn; args: unknown[] };
 
 type Init = typeof import("./monitoring-init");
+type Consent = typeof import("./monitoring-consent");
 
 const MAX_QUEUE = 100;
 const queue: Call[] = [];
+const analyticsQueue: Call[] = [];
 let loaded: Init | null = null;
 let loading: Promise<Init | null> | null = null;
+let analyticsLoaded: Consent | null = null;
+let analyticsLoading: Promise<Consent | null> | null = null;
 const onLoaded: Array<() => void> = [];
 
 /** Runs `cb` once the real libraries are up (immediately if they already are). */
@@ -28,13 +35,14 @@ export function whenMonitoringLoaded(cb: () => void) {
 }
 
 function enqueue(call: Call) {
-  queue.push(call);
-  if (queue.length > MAX_QUEUE) queue.shift();
+  const list = call.lib === "sentry" ? queue : analyticsQueue;
+  list.push(call);
+  if (list.length > MAX_QUEUE) list.shift();
 }
 
-function run(init: Init, call: Call) {
+function run(lib: { Sentry: unknown } | { posthog: unknown }, call: Call) {
   try {
-    const target = call.lib === "sentry" ? (init.Sentry as unknown as Record<string, unknown>) : (init.posthog as unknown as Record<string, unknown>);
+    const target = (call.lib === "sentry" ? (lib as Init).Sentry : (lib as Consent).posthog) as unknown as Record<string, unknown>;
     (target[call.fn] as (...a: unknown[]) => unknown)(...call.args);
   } catch {
     /* monitoring must never break the app */
@@ -57,6 +65,13 @@ export function startMonitoring(): Promise<Init | null> {
   return loading;
 }
 
+const idle = (timeout: number) =>
+  new Promise<void>((resolve) => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(() => resolve(), { timeout });
+    else setTimeout(resolve, 1500);
+  });
+
 /** Schedule the load for when the page is done and the browser is idle. */
 export function startMonitoringWhenIdle() {
   if (typeof window === "undefined") return;
@@ -69,10 +84,31 @@ export function startMonitoringWhenIdle() {
   else window.addEventListener("load", go, { once: true });
 }
 
+/** Idempotent. Downloads PostHog + Replay (consent given) and replays the analytics calls that waited. Null if blocked or failed. */
+function startAnalytics(): Promise<Consent | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!analyticsLoading) {
+    analyticsLoading = import("./monitoring-consent")
+      .then((m) => {
+        analyticsLoaded = m;
+        for (const call of analyticsQueue.splice(0)) run(m, call);
+        return m;
+      })
+      .catch(() => null);
+  }
+  return analyticsLoading;
+}
+
 function send(call: Call, urgent = false) {
-  if (loaded) return run(loaded, call);
+  if (call.lib === "sentry") {
+    if (loaded) return run(loaded, call);
+    enqueue(call);
+    if (urgent) void startMonitoring();
+    return;
+  }
+  // Analytics: straight to PostHog when it is there; otherwise they wait for the consent (an opt-out PostHog drops them anyway).
+  if (analyticsLoaded) return run(analyticsLoaded, call);
   enqueue(call);
-  if (urgent) void startMonitoring();
 }
 
 export const sentry = {
@@ -97,13 +133,15 @@ export const analytics = {
 };
 
 /**
- * Cookie-banner switch (PostHog capture + Sentry Replay on/off). Granting loads the libraries now; refusing while they are not
- * loaded needs nothing, because they always start opted-out.
+ * Cookie-banner switch (PostHog capture + Sentry Replay on/off). Granting downloads PostHog + Replay now; refusing while they are not
+ * loaded needs nothing, because they were never fetched.
  */
-export async function applyConsent(granted: boolean) {
-  if (!granted && !loaded) return;
-  const init = await startMonitoring();
-  init?.applyConsent(granted);
+export async function applyConsent(granted: boolean, whenIdle = false) {
+  if (!granted && !analyticsLoaded) return;
+  // A returning visitor who accepted long ago: the download waits for the browser to be idle, like the crash reporter does.
+  if (granted && whenIdle && !analyticsLoaded) await idle(3000);
+  const m = await startAnalytics();
+  m?.applyConsent(granted);
 }
 
 /** Tracks the router transition for Sentry once it is loaded (Next calls this on every navigation). */

@@ -38,6 +38,7 @@ export function WizardRender3D({
   publicId,
   onColour,
   onGlazing,
+  onSize,
   onClose,
 }: {
   lang: string;
@@ -48,6 +49,8 @@ export function WizardRender3D({
   publicId?: string;
   onColour: (k: ColourKey) => void;
   onGlazing: (k: GlazingKey) => void;
+  /** The size typed or measured from a photo inside the 3D (mm): the wizard writes it back into its own size fields. */
+  onSize?: (widthMm: number, heightMm: number) => void;
   onClose: () => void;
 }) {
   const ui = render3dUi(lang);
@@ -68,8 +71,9 @@ export function WizardRender3D({
       accent={accent}
       model={wizardWindow3D({ ...item, glazing }, wizardFinishKey(colour))}
       groups={groups}
-      limits={{ minWidth: item.width, maxWidth: item.width, minHeight: item.height, maxHeight: item.height }}
-      onSize={() => {}}
+      // The wizard's own size fields take 30-600 cm wide and 30-400 cm high: the same range here. Without a way back the size is fixed.
+      limits={onSize ? { minWidth: 300, maxWidth: 6000, minHeight: 300, maxHeight: 4000 } : { minWidth: item.width, maxWidth: item.width, minHeight: item.height, maxHeight: item.height }}
+      onSize={onSize ?? (() => {})}
       onBack={onClose}
       onLayer={publicId ? (on) => postToHost({ type: "onespec:fullscreen", publicId, on }) : undefined}
     />

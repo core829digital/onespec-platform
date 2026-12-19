@@ -20,7 +20,8 @@ export function CookieConsentBanner() {
   useEffect(() => {
     if (appliedRef.current || consent === null) return;
     appliedRef.current = true;
-    applyConsent(consent === "granted");
+    // On opening the page the choice is only being re-applied: the download waits for idle time. A click on the banner applies at once (below).
+    applyConsent(consent === "granted", true);
   }, [consent]);
 
   function decide(granted: boolean) {

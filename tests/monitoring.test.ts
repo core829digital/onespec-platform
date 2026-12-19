@@ -11,6 +11,8 @@ const initMock = {
     addBreadcrumb: () => calls.push("s.crumb"),
     captureRouterTransitionStart: (h: string) => calls.push(`s.route:${h}`),
   },
+};
+const consentMock = {
   posthog: {
     capture: (n: string) => calls.push(`p.cap:${n}`),
     captureException: () => calls.push("p.exc"),
@@ -21,6 +23,8 @@ const initMock = {
 };
 vi.mock("@/lib/monitoring-init", () => initMock);
 vi.mock("../src/lib/monitoring-init", () => initMock);
+vi.mock("@/lib/monitoring-consent", () => consentMock);
+vi.mock("../src/lib/monitoring-consent", () => consentMock);
 
 async function fresh() {
   vi.stubGlobal("window", {});
@@ -34,14 +38,15 @@ describe("monitoring facade", () => {
     calls.length = 0;
   });
 
-  test("analytics calls are queued, then replayed in order when the libraries load", async () => {
+  test("analytics calls wait for the consent, then are replayed in order; crash reports do not need it", async () => {
     const m = await fresh();
     m.analytics.identify("u1");
     m.analytics.capture("a");
     m.analytics.reset();
-    expect(calls).toEqual([]); // nothing loaded yet, nothing lost
-    await m.startMonitoring();
-    expect(calls).toEqual(["p.id:u1", "p.cap:a", "p.reset"]);
+    await m.startMonitoring(); // the crash reporter loads on its own...
+    expect(calls).toEqual([]); // ...and PostHog is not even downloaded: the calls wait
+    await m.applyConsent(true);
+    expect(calls).toEqual(["p.id:u1", "p.cap:a", "p.reset", "consent:true"]);
     m.analytics.capture("b"); // after load: direct
     expect(calls.at(-1)).toBe("p.cap:b");
   });
@@ -50,7 +55,7 @@ describe("monitoring facade", () => {
     const m = await fresh();
     m.sentry.captureException("boom");
     await m.startMonitoring();
-    expect(calls).toContain("s.exc:boom");
+    expect(calls).toEqual(["s.exc:boom"]); // the error report went out; PostHog (tracking) was not touched
   });
 
   test("refusing cookies before load does not load anything; granting loads and applies", async () => {
@@ -59,14 +64,16 @@ describe("monitoring facade", () => {
     expect(calls).toEqual([]);
     await m.applyConsent(true);
     expect(calls).toContain("consent:true");
+    await m.applyConsent(false); // withdrawing after the fact switches the tracking off again
+    expect(calls.at(-1)).toBe("consent:false");
   });
 
   test("the queue is capped so a long wait cannot grow memory", async () => {
     const m = await fresh();
     for (let i = 0; i < 300; i++) m.analytics.capture(`e${i}`);
-    await m.startMonitoring();
-    expect(calls.length).toBe(100);
-    expect(calls.at(-1)).toBe("p.cap:e299");
+    await m.applyConsent(true);
+    expect(calls.length).toBe(101); // 100 kept + the consent call
+    expect(calls.at(-2)).toBe("p.cap:e299");
   });
 
   test("router transitions are ignored before load and forwarded after", async () => {
@@ -89,8 +96,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe("bundle guard: monitoring libraries", () => {
-  test("only monitoring-init (lazy) and the server instrumentation import them statically", () => {
-    const allowed = new Set(["src/lib/monitoring-init.ts", "src/instrumentation.ts"]);
+  test("only monitoring-init, monitoring-consent (both lazy) and the server instrumentation import them statically", () => {
+    const allowed = new Set(["src/lib/monitoring-init.ts", "src/lib/monitoring-consent.ts", "src/instrumentation.ts"]);
     const offenders = walk("src")
       .map((f) => relative(".", f).replaceAll("\\", "/"))
       .filter((f) => /^\s*import\s+(?!type\b)[^;]*from\s+["'](posthog-js|@sentry\/nextjs)["']/m.test(readFileSync(f, "utf8")))

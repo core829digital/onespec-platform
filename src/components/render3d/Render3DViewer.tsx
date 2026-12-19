@@ -159,6 +159,17 @@ function applyResolution(t: Ctx) {
   if (size.x !== t.cssW || size.y !== t.cssH || t.renderer.domElement.width !== Math.floor(t.cssW * ratio)) t.renderer.setSize(t.cssW, t.cssH, false);
 }
 
+/** The value once it has stopped changing for `ms` (the first value at once): typing a size rebuilds the scene once, not once per digit. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    if (Object.is(settled, value)) return;
+    const t = window.setTimeout(() => setSettled(value), ms);
+    return () => window.clearTimeout(t);
+  }, [value, ms, settled]);
+  return settled;
+}
+
 /** Without an environment map a shiny metal looks black: on the lightest tier the metals are made matte (a satin grey, not a hole). */
 function dullMetals(root: THREE.Object3D): void {
   root.traverse((o) => {
@@ -181,7 +192,9 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const [box, setBox] = useState<PhotoSize>({ width: 0, height: 0 });
-  const [photoReady, setPhotoReady] = useState(false);
+  // The photo whose first picture has loaded: a different photo is "not ready" by itself, no reset needed.
+  const [readyUrl, setReadyUrl] = useState<string | null>(null);
+  const photoReady = !!photo && readyUrl === photo.url;
   const [epoch, setEpoch] = useState(0); // bumped when a lost WebGL context comes back: everything is recreated
   const [canvasKey, setCanvasKey] = useState(0); // a canvas whose context died cannot get a new one: it is replaced
   const createTries = useRef(0); // fresh-canvas retries when the GPU refuses a context
@@ -406,6 +419,16 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
       compiling: false,
     };
     cb.current.onQuality?.(quality);
+    // What the last frame cost (draw calls, triangles) and what is held on the GPU: read by the performance tests and by anyone profiling a device.
+    (window as unknown as { __r3dInfo?: () => unknown }).__r3dInfo = () => ({
+      quality: three.current?.quality,
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length ?? 0,
+      pixelRatio: renderer.getPixelRatio(),
+    });
 
     // A lost context (the phone gave the GPU to another app) is not the end: the picture comes back when it is restored.
     let lostTimer = 0;
@@ -456,9 +479,6 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
   }, [epoch, canvasKey, schedule, forceLite]);
 
   // ── The photo: wait for it, and light the window like the room ─────────────────────────────────────────────────────────────
-  useEffect(() => {
-    setPhotoReady(false);
-  }, [photo?.url]);
   const onPhotoLoad = useCallback(() => {
     const t = three.current;
     const img = imgRef.current;
@@ -467,12 +487,15 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
       t.hemi.color.copy(amb.color);
       t.hemi.intensity = t.quality === "lite" ? amb.level * 2 : amb.level;
     }
-    setPhotoReady(true);
+    setReadyUrl(latest.current.photo?.url ?? null);
   }, []);
 
   // ── The room (no photo): rebuilt only when what it depends on changes ─────────────────────────────────────────────────────────
   const boxH = model.accessories?.box?.heightMm ?? (model.accessories?.roller ? 250 : 0);
-  const roomKey = photo ? "photo" : `${scene}:${model.widthMm}x${model.heightMm}:${model.door ? 1 : 0}:${boxH}`;
+  // Rebuilding the room and the window is the expensive part: it waits until the typing / the stepper has settled.
+  const roomKey = useSettled(photo ? "photo" : `${scene}:${model.widthMm}x${model.heightMm}:${model.door ? 1 : 0}:${boxH}`, 160);
+  // The starting camera depends on the room's KIND only, so a bigger window or a shutter box does not throw the view back to the start.
+  const cameraKey = photo ? "photo" : `${scene}:${model.door ? 1 : 0}`;
   useEffect(() => {
     const t = three.current;
     if (!t) return;
@@ -506,7 +529,7 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
   }, [roomKey, epoch, schedule, warm]);
 
   // ── The window itself, rebuilt when its description changes ───────────────────────────────────────────────────────────────
-  const modelKey = JSON.stringify(model);
+  const modelKey = useSettled(JSON.stringify(model), 160);
   useEffect(() => {
     const t = three.current;
     if (!t) return;
@@ -620,7 +643,7 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
     c.update();
     schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, viewNonce, roomKey, epoch, cssW > 0, schedule]);
+  }, [view, viewNonce, cameraKey, epoch, cssW > 0, schedule]);
 
   // Keep the camera on its own side of the wall: a swing of about 75° either way, never through the wall or behind the room.
   useEffect(() => {
@@ -746,30 +769,54 @@ export const Render3DViewer = forwardRef<Render3DViewerHandle, Props>(function R
         const t = three.current;
         const canvas = canvasRef.current;
         if (!t || !canvas) return null;
-        t.renderer.render(t.scene, t.camera);
+        // The saved picture is drawn once more at a high resolution (the screen one may be coarse: dynamic resolution, a light tier), then the
+        // screen resolution comes back. Long side at most 2400 px, so even a modest device holds the buffer.
+        const keep = t.renderer.getPixelRatio();
+        const want = Math.min(2, Math.max(keep, 1.5), 2400 / Math.max(t.cssW, t.cssH, 1));
+        const sharper = want > keep + 0.05 && t.cssW > 0 && t.cssH > 0;
+        try {
+          if (sharper) {
+            t.renderer.setPixelRatio(want);
+            t.renderer.setSize(t.cssW, t.cssH, false);
+            t.renderer.shadowMap.needsUpdate = true;
+          }
+          t.renderer.render(t.scene, t.camera);
+        } catch {
+          /* out of memory at the high resolution: the screen resolution below is used */
+        }
         const out = document.createElement("canvas");
-        const img = imgRef.current;
-        if (photo && img) {
-          const k = Math.min(1, 2048 / Math.max(photo.width, photo.height));
-          out.width = Math.round(photo.width * k);
-          out.height = Math.round(photo.height * k);
-          const g = out.getContext("2d");
-          if (!g) return null;
-          g.drawImage(img, 0, 0, out.width, out.height);
-          g.drawImage(canvas, 0, 0, out.width, out.height);
-        } else {
-          out.width = canvas.width;
-          out.height = canvas.height;
-          const g = out.getContext("2d");
-          if (!g) return null;
-          g.fillStyle = "#cfe3f1";
-          g.fillRect(0, 0, out.width, out.height);
-          g.drawImage(canvas, 0, 0);
+        try {
+          const img = imgRef.current;
+          if (photo && img) {
+            const k = Math.min(1, 2048 / Math.max(photo.width, photo.height));
+            out.width = Math.round(photo.width * k);
+            out.height = Math.round(photo.height * k);
+            const g = out.getContext("2d");
+            if (!g) return null;
+            g.drawImage(img, 0, 0, out.width, out.height);
+            g.drawImage(canvas, 0, 0, out.width, out.height);
+          } else {
+            out.width = canvas.width;
+            out.height = canvas.height;
+            const g = out.getContext("2d");
+            if (!g) return null;
+            g.fillStyle = "#cfe3f1";
+            g.fillRect(0, 0, out.width, out.height);
+            g.drawImage(canvas, 0, 0);
+          }
+        } finally {
+          if (sharper) {
+            // Back to the screen resolution (the buffer has been read above, in the same task).
+            t.renderer.setPixelRatio(keep);
+            t.renderer.setSize(t.cssW, t.cssH, false);
+            t.renderer.shadowMap.needsUpdate = true;
+            schedule();
+          }
         }
         return new Promise<Blob | null>((resolve) => out.toBlob((b) => resolve(b), "image/jpeg", 0.92));
       },
     }),
-    [photo],
+    [photo, schedule],
   );
 
   return (

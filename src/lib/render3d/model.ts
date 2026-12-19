@@ -76,6 +76,8 @@ export interface Window3DSash {
   hardwareHex?: string;
   /** The principal leaf (it keeps the handle when two casements meet). */
   main?: boolean;
+  /** Horizontal bars (traversi) ON THIS LEAF: heights from the sill in mm, already resolved (the leaf's own or the piece's). They move with the leaf. */
+  transomsMm?: number[];
 }
 
 /** Where the wall faces are, in the scene's Z (the photo mode has no wall: faces just clear the frame). */

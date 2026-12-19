@@ -73,6 +73,17 @@ export default function Render3DPage() {
 }
 
 /** `startOpen` is false when the company has several configurators: the full-screen 3D would hide the selector above, so the choice comes first. */
+/**
+ * Closing the full-screen 3D: back to the page the customer came from when that was a page of this app; otherwise (a link from outside, a
+ * bookmark, a new tab) to the dashboard instead of out of the platform; with no history at all, to the button that reopens it.
+ */
+function leave(router: { back: () => void; push: (href: "/app/dashboard") => void }, setOpen: (open: boolean) => void) {
+  const fromApp = typeof document !== "undefined" && document.referrer.startsWith(window.location.origin);
+  if (window.history.length > 1 && fromApp) router.back();
+  else if (window.history.length > 1) router.push("/app/dashboard");
+  else setOpen(false);
+}
+
 function Render3DWorkspace({ catalog, startOpen }: { catalog: WidgetCatalog | undefined; startOpen: boolean }) {
   const t = useTranslations("render3d");
   const locale = useLocale();
@@ -91,5 +102,5 @@ function Render3DWorkspace({ catalog, startOpen }: { catalog: WidgetCatalog | un
     );
   }
   // Closing the full-screen 3D leaves the page (back to where the user came from); the button above is for when there is nowhere to go back to.
-  return <WidgetRender3D lang={locale} options={options} pricing={pricing} state={state} setState={setState} onClose={() => (window.history.length > 1 ? router.back() : setOpen(false))} />;
+  return <WidgetRender3D lang={locale} options={options} pricing={pricing} state={state} setState={setState} onClose={() => leave(router, setOpen)} />;
 }

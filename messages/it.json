@@ -4038,6 +4038,20 @@
       "resendUnreachable": {
         "text": "Resend non ha risposto a questo controllo.",
         "fix": "Può essere momentaneo: premi «Ricontrolla»."
+      },
+      "turnstileEnforceOk": {
+        "text": "La protezione anti-bot è attiva su accesso e registrazione."
+      },
+      "turnstileNotEnforced": {
+        "text": "TURNSTILE_SECRET c'è, ma la protezione anti-bot NON è attiva su accesso, registrazione e recupero password (TURNSTILE_ENFORCE_AUTH non è 1).",
+        "fix": "Verifica che il sito mostri la casella Turnstile (NEXT_PUBLIC_TURNSTILE_SITE_KEY su Vercel), poi su Convex imposta TURNSTILE_ENFORCE_AUTH=1."
+      },
+      "authSiteOk": {
+        "text": "Indirizzo di accesso (CONVEX_SITE_URL) presente."
+      },
+      "authSiteMissing": {
+        "text": "Manca CONVEX_SITE_URL: l'accesso degli utenti non può funzionare.",
+        "fix": "Su Convex imposta CONVEX_SITE_URL con l'indirizzo .convex.site della distribuzione (Dashboard → Settings → URL)."
       }
     },
     "finalTest": {

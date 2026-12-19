@@ -4038,6 +4038,20 @@
       "resendUnreachable": {
         "text": "Resend hat auf diese Prüfung nicht geantwortet.",
         "fix": "Das kann vorübergehend sein: „Erneut prüfen“ drücken."
+      },
+      "turnstileEnforceOk": {
+        "text": "Der Bot-Schutz ist bei Anmeldung und Registrierung aktiv."
+      },
+      "turnstileNotEnforced": {
+        "text": "TURNSTILE_SECRET ist gesetzt, aber der Bot-Schutz ist bei Anmeldung, Registrierung und Passwort-Reset NICHT aktiv (TURNSTILE_ENFORCE_AUTH ist nicht 1).",
+        "fix": "Prüfen Sie, ob die Seite das Turnstile-Feld zeigt (NEXT_PUBLIC_TURNSTILE_SITE_KEY bei Vercel), und setzen Sie dann TURNSTILE_ENFORCE_AUTH=1 bei Convex."
+      },
+      "authSiteOk": {
+        "text": "Die Anmeldeadresse (CONVEX_SITE_URL) ist gesetzt."
+      },
+      "authSiteMissing": {
+        "text": "CONVEX_SITE_URL fehlt: Die Anmeldung der Nutzer kann nicht funktionieren.",
+        "fix": "Setzen Sie bei Convex CONVEX_SITE_URL auf die .convex.site-Adresse der Bereitstellung (Dashboard → Settings → URL)."
       }
     },
     "finalTest": {

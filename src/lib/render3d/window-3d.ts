@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { buildAccessories, type AccessoryRig } from "./accessories-3d";
 import { ease, frameCorners, makeDisposer, mitreMember, place, rad, rbox, tagHit } from "./geo";
 import { inactiveLeaves } from "@/shared/sash-rules";
+import { TRANSOM_MM } from "@/shared/transoms";
 import {
   DEFAULT_ACCESSORY_STATE,
   DEFAULT_DEPTH_MM,
@@ -204,8 +205,9 @@ export function buildWindow3D(input: Window3DInput, options: BuildOptions = {}):
     addTo(group, m);
   });
 
-  // ── Horizontal bars across the whole opening ───────────────────────────────────────────────────────────────────────────────
-  for (const y of input.transomsMm ?? []) {
+  // ── Horizontal bars across the whole opening (a piece whose leaves carry their own bars draws them on the leaves, below) ──────
+  const barsOnLeaves = input.sashes.some((s) => s.transomsMm !== undefined);
+  for (const y of barsOnLeaves ? [] : (input.transomsMm ?? [])) {
     if (y > F + BAR_MM && y < H - F - BAR_MM) addTo(group, place(rbox(W - 2 * F, BAR_MM, 44, frameH, 2), F, y - BAR_MM / 2, -D / 2 - 22, W - 2 * F, BAR_MM, 44));
   }
 
@@ -270,6 +272,15 @@ export function buildWindow3D(input: Window3DInput, options: BuildOptions = {}):
         ] as const) {
           addTo(sashGroup, place(rbox(sw, sh, 6, spacerMat, 0.5), sx, sy, zz, sw, sh, 6), i);
         }
+      }
+    }
+
+    // The horizontal bars of this leaf: a profile across its glass, which turns, tilts or slides with the leaf.
+    const leafY0 = F + (fix ? 0 : GAP_MM / 2);
+    for (const y of sash.transomsMm ?? []) {
+      const ly = y - leafY0;
+      if (ly > face + TRANSOM_MM / 2 && ly < h - face - TRANSOM_MM / 2 && iw > 60) {
+        addTo(sashGroup, place(rbox(iw + 4, TRANSOM_MM, depth - 8, frameH, 2), face - 2, ly - TRANSOM_MM / 2, z0 + 4, iw + 4, TRANSOM_MM, depth - 8), i);
       }
     }
 

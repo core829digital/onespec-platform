@@ -7,6 +7,7 @@ import { isAuthenticatedNextjs, convexAuthNextjsToken } from "@convex-dev/auth/n
 import { getTranslations } from "next-intl/server";
 import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { COLLAPSED_COOKIE } from "@/components/app-shell/sidebar-state";
 import { ActionToaster } from "@/components/app-shell/action-toaster";
 import { ConfirmDialog } from "@/components/app-shell/confirm-dialog";
 import { DpaGate } from "@/components/app-shell/dpa-gate";
@@ -59,10 +60,12 @@ export default async function AppLayout({
   }
 
   // The start screen (cube + 8 s bar) shows on every opening of the platform. Only automated browser tests switch it off (cookie os_splash=off).
-  const skipSplash = (await cookies()).get("os_splash")?.value === "off";
+  const jar = await cookies();
+  const skipSplash = jar.get("os_splash")?.value === "off";
+  const sidebarCollapsed = jar.get(COLLAPSED_COOKIE)?.value === "1";
 
   return (
-    <AppShell tenant={tenant}>
+    <AppShell tenant={tenant} sidebarCollapsed={sidebarCollapsed}>
       {skipSplash ? null : <AppSplash />}
       {children}
       <ActionToaster />

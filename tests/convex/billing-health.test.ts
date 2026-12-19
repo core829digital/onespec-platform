@@ -24,6 +24,7 @@ const ENV: Record<string, string> = {
   CONVEX_SITE_URL: "https://happy-otter-1.convex.site",
   RESEND_MODE: "live",
   TURNSTILE_SECRET: "0x4AAA",
+  TURNSTILE_ENFORCE_AUTH: "1",
   OPS_ALERT_EMAIL: "ops@onespec.eu",
 };
 // One Price per sellable plan/cycle, priced exactly like the catalogue.
@@ -246,6 +247,13 @@ describe("Controllo pagamenti", () => {
     resendDomains = () => json(401, { name: "restricted_api_key", message: "This API key is restricted to only send emails" });
     r = await (await world()).action(api.billingHealth.check, {});
     expect(items(r, "email").find((i) => i.check === "resendDomainUncheckable")?.status).toBe("info");
+  });
+
+  test("a Turnstile key without the switch is flagged: the bot check would not run on sign-in", async () => {
+    const as = await world();
+    expect(items(await as.action(api.billingHealth.check, {}), "secrets").find((i) => i.id === "turnstileEnforce")?.status).toBe("ok");
+    vi.stubEnv("TURNSTILE_ENFORCE_AUTH", "");
+    expect(items(await as.action(api.billingHealth.check, {}), "secrets").find((i) => i.id === "turnstileEnforce")?.status).toBe("warn");
   });
 
   test("short or missing platform secrets are reported", async () => {

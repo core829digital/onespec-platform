@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -15,10 +15,17 @@ import { lockedInNav } from "./nav-items";
 import { useSupportUnread } from "@/hooks/useSupportUnread";
 import { NAV_GROUPS, ADMIN_NAV_ITEM, isNavItemActive, navHref, visibleNavGroups, type NavItem } from "./nav-items";
 import { Logo } from "@/components/logo";
+import { COLLAPSED_COOKIE, COLLAPSED_KEY } from "./sidebar-state";
 
-const COLLAPSED_KEY = "onespec-sidebar-collapsed";
 const GROUPS_KEY = "onespec-nav-groups-closed";
 const EVENT = "onespec:sidebar";
+const setCollapsedCookie = (collapsed: boolean) => {
+  try {
+    document.cookie = `${COLLAPSED_COOKIE}=${collapsed ? "1" : "0"}; path=/; max-age=31536000; SameSite=Lax`;
+  } catch {
+    /* cookies blocked */
+  }
+};
 
 function subscribe(cb: () => void) {
   window.addEventListener(EVENT, cb);
@@ -47,8 +54,10 @@ function write(key: string, value: string) {
 }
 
 /** Per-user (per-browser) sidebar state, persisted to localStorage. */
-function useSidebarState() {
-  const collapsed = useSyncExternalStore(subscribe, () => read(COLLAPSED_KEY, "0") === "1", () => false);
+function useSidebarState(initialCollapsed: boolean) {
+  const collapsed = useSyncExternalStore(subscribe, () => read(COLLAPSED_KEY, initialCollapsed ? "1" : "0") === "1", () => initialCollapsed);
+  // Someone who collapsed the sidebar before the cookie existed: write it once, so the next opening is drawn right by the server.
+  useEffect(() => setCollapsedCookie(collapsed), [collapsed]);
   const closedRaw = useSyncExternalStore(subscribe, () => read(GROUPS_KEY, "[]"), () => "[]");
   const closed = useMemo(() => {
     try {
@@ -58,7 +67,11 @@ function useSidebarState() {
     }
   }, [closedRaw]);
 
-  const toggleCollapsed = useCallback(() => write(COLLAPSED_KEY, read(COLLAPSED_KEY, "0") === "1" ? "0" : "1"), []);
+  const toggleCollapsed = useCallback(() => {
+    const next = read(COLLAPSED_KEY, "0") === "1" ? "0" : "1";
+    setCollapsedCookie(next === "1");
+    write(COLLAPSED_KEY, next);
+  }, []);
   const toggleGroup = useCallback((key: string) => {
     let list: string[] = [];
     try {
@@ -105,7 +118,12 @@ function NavLink({ item, active, collapsed, label, locked = false, dimmed = fals
   );
 }
 
-export function Sidebar({ tenant }: { tenant: Doc<"tenants"> }) {
+/** What stands where the sidebar will be while it loads: the same width, so the page does not jump sideways when the menu arrives. */
+export function SidebarPlaceholder({ collapsed }: { collapsed: boolean }) {
+  return <div aria-hidden="true" className={cn("hidden h-screen shrink-0 lg:block", collapsed ? "w-[76px]" : "w-72")} />;
+}
+
+export function Sidebar({ tenant, initialCollapsed = false }: { tenant: Doc<"tenants">; initialCollapsed?: boolean }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const params = useSearchParams();
@@ -113,7 +131,9 @@ export function Sidebar({ tenant }: { tenant: Doc<"tenants"> }) {
   const isPlatformAdmin = viewer?.isPlatformAdmin === true;
   const access = usePlanAccess(tenant._id);
   const ended = useSubscriptionEnded(tenant);
-  const { collapsed, closed, toggleCollapsed, toggleGroup } = useSidebarState();
+  const { collapsed, closed, toggleCollapsed, toggleGroup } = useSidebarState(initialCollapsed);
+  // The width animates only when the person toggles it, never when the page opens.
+  const [animate, setAnimate] = useState(false);
   // Only the areas this member's grade works in (the server refuses the rest anyway).
   const supportUnread = useSupportUnread(tenant._id);
   const membership = useQuery(api.tenants.getMyMembership);
@@ -123,7 +143,8 @@ export function Sidebar({ tenant }: { tenant: Doc<"tenants"> }) {
     <aside
       aria-label={t("menu")}
       className={cn(
-        "hidden h-screen shrink-0 p-3 pr-0 transition-[width] duration-300 ease-out lg:flex",
+        "hidden h-screen shrink-0 p-3 pr-0 lg:flex",
+        animate && "transition-[width] duration-300 ease-out",
         collapsed ? "w-[76px]" : "w-72",
       )}
     >
@@ -219,7 +240,10 @@ export function Sidebar({ tenant }: { tenant: Doc<"tenants"> }) {
           ) : null}
           <button
             type="button"
-            onClick={toggleCollapsed}
+            onClick={() => {
+              setAnimate(true);
+              toggleCollapsed();
+            }}
             aria-expanded={!collapsed}
             aria-controls="app-sidebar-nav"
             aria-label={collapsed ? t("expand") : t("collapse")}

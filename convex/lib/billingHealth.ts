@@ -111,6 +111,9 @@ function secretsSection(env: Env): HealthSection {
     long("MFA_ENCRYPTION_KEY") ? item("mfaKey", "mfaKeyOk", "ok") : item("mfaKey", "mfaKeyMissing", "error"),
     set("DAILY_IP_SALT") ? item("ipSalt", "ipSaltOk", "ok") : item("ipSalt", "ipSaltMissing", "warn"),
     set("TURNSTILE_SECRET") ? item("turnstile", "turnstileOk", "ok") : item("turnstile", "turnstileMissing", "warn"),
+    // The key alone protects nothing: the checks on sign-in / sign-up / reset only run when the switch is on too (see convex/lib/authGuard.ts).
+    ...(set("TURNSTILE_SECRET") ? [env.TURNSTILE_ENFORCE_AUTH === "1" ? item("turnstileEnforce", "turnstileEnforceOk", "ok") : item("turnstileEnforce", "turnstileNotEnforced", "warn")] : []),
+    set("CONVEX_SITE_URL") ? item("authSite", "authSiteOk", "ok") : item("authSite", "authSiteMissing", "error"),
     set("OPS_ALERT_EMAIL") ? item("alerts", "alertsOk", "ok") : item("alerts", "alertsMissing", "warn"),
   ];
   return { key: "secrets", items };

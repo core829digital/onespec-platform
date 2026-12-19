@@ -4038,6 +4038,20 @@
       "resendUnreachable": {
         "text": "Resend heeft niet geantwoord op deze controle.",
         "fix": "Dat kan tijdelijk zijn: druk op ‘Opnieuw controleren’."
+      },
+      "turnstileEnforceOk": {
+        "text": "De botcontrole is actief bij inloggen en registreren."
+      },
+      "turnstileNotEnforced": {
+        "text": "TURNSTILE_SECRET is ingesteld, maar de botcontrole is NIET actief bij inloggen, registreren en wachtwoord herstellen (TURNSTILE_ENFORCE_AUTH is niet 1).",
+        "fix": "Controleer of de site het Turnstile-vak toont (NEXT_PUBLIC_TURNSTILE_SITE_KEY op Vercel) en stel dan TURNSTILE_ENFORCE_AUTH=1 in op Convex."
+      },
+      "authSiteOk": {
+        "text": "Het inlogadres (CONVEX_SITE_URL) is ingesteld."
+      },
+      "authSiteMissing": {
+        "text": "CONVEX_SITE_URL ontbreekt: inloggen van gebruikers kan niet werken.",
+        "fix": "Stel op Convex CONVEX_SITE_URL in op het .convex.site-adres van de deployment (Dashboard → Settings → URL)."
       }
     },
     "finalTest": {
