@@ -1,5 +1,6 @@
 "use client";
 
+import { withMotionScope } from "@/components/motion/motion-scope";
 import { useId, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { niceAxis, summarisePeak, visibleLabelIndexes, type PeakCell } from "@/lib/chart-utils";
@@ -20,7 +21,7 @@ interface TrendChartProps {
 }
 
 /** Line + area chart with a y-axis, gridlines, an x-axis that never overlaps and a hover read-out. */
-export function TrendChart({ data, title, color = "var(--color-mint)", formatValue, stats, emptyLabel }: TrendChartProps) {
+function TrendChartBase({ data, title, color = "var(--color-mint)", formatValue, stats, emptyLabel }: TrendChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const { max, ticks } = useMemo(() => niceAxis(Math.max(...data.map((d) => d.value), 0)), [data]);
   const total = data.reduce((s, d) => s + d.value, 0);
@@ -165,7 +166,7 @@ interface PeakHoursChartProps {
 }
 
 /** Bar chart of when requests arrive — by hour of day or by weekday — with the peak called out. */
-export function PeakHoursChart({ data, title, locale, labels, formatValue }: PeakHoursChartProps) {
+function PeakHoursChartBase({ data, title, locale, labels, formatValue }: PeakHoursChartProps) {
   const [mode, setMode] = useState<"hour" | "day">("hour");
   const [hover, setHover] = useState<number | null>(null);
   const summary = useMemo(() => summarisePeak(data), [data]);
@@ -305,3 +306,6 @@ export function PeakHoursChart({ data, title, locale, labels, formatValue }: Pea
     </div>
   );
 }
+
+export const TrendChart = withMotionScope(TrendChartBase);
+export const PeakHoursChart = withMotionScope(PeakHoursChartBase);

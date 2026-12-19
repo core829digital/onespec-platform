@@ -32,9 +32,11 @@ Convex → Settings → Environment Variables → Add. Per generare un valore: n
 Devono già esserci. Controlla solo che non manchi nulla:
 - [ ] Stripe: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_BASE`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_PATH_TOKEN`
 - [ ] Email (Resend): `AUTH_RESEND_KEY` e `RESEND_MODE=live` (senza questi due nessuna email parte, nemmeno i codici di registrazione). Facoltativi: `RESEND_FROM_NOREPLY` (predefinito noreply@onespec.eu), `RESEND_FROM_PURCHASES` (predefinito purchases@onespec.eu), `RESEND_WEBHOOK_SECRET`. Il dominio onespec.eu deve risultare «Verified» su Resend
-- [ ] Anti-bot (Turnstile): `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES`
+- [ ] Anti-bot (Turnstile): `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES` **e `TURNSTILE_ENFORCE_AUTH=1`** (senza questo interruttore la chiave non protegge accesso, registrazione e recupero password: «Controllo pagamenti» lo segnala). Su Vercel: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
 - [ ] Indirizzi: `SITE_URL`, `CONVEX_SITE_URL`, `ALLOWED_APP_ORIGINS`
 - [ ] Supporto e avvisi: `OPS_ALERT_EMAIL`, `SUPPORT_REPLY_TO`
+- [ ] Facoltative: `REFERRALS_ENABLED=1` (programma inviti, spento se assente), `POSTHOG_PROJECT_TOKEN` e `POSTHOG_HOST` (eventi lato server), `WEBHOOK_IP_ENFORCE=0` (solo come interruttore di emergenza)
+- [ ] Su Vercel (Production): `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `NEXT_PUBLIC_MARKETING_SITE_URL`, `MARKETING_SITE_URL`; dopo averle cambiate serve un nuovo deploy (sono incorporate nella build)
 - [ ] Le chiavi Stripe sono quelle **live** (non di prova) e intestate a CORE829 SRL.
 - [ ] **Scorciatoia:** dopo aver pubblicato il backend, apri nella piattaforma *Amministrazione → Controllo pagamenti*. Controlla in un clic chiavi, conto Stripe, prezzo di ogni piano, webhook, Stripe Tax, portale clienti e le altre chiavi: ogni voce rossa o gialla dice cosa fare. Non mostra mai il valore delle chiavi.
 

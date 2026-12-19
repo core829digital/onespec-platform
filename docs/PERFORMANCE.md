@@ -56,3 +56,25 @@ I messaggi pesano 128 KB totali (~25 KB gzip), ~100 namespace, nessuno dominante
 ## Firma del preventivo
 
 La firma (immagine) vive nella tabella `quoteSignatures`, separata dal preventivo: le liste e le letture normali non la trasportano più. I preventivi vecchi con firma inline restano leggibili (fallback).
+
+## Audit del 19/12/2026 (dispositivo lento: CPU ×4, rete 4G)
+
+Strumento nuovo: `npm run e2e:perf` (`e2e/perf-sweep.mjs`) carica ogni pagina dell'app con la CPU rallentata 4 volte (come un tablet di qualche anno fa) e misura JavaScript inviato, FCP/LCP, spostamenti di layout (CLS), "long task" (tempo in cui la pagina non reagisce al dito), memoria e DOM. Ha dei budget larghi (JS ≤ 900 KB compressi, LCP ≤ 4,5 s, long task ≤ 1,8 s, CLS ≤ 0,12) ed è nei test di CI. Accanto: `npm run e2e:appsweep` (ogni pagina × chiaro/scuro × desktop/telefono: errori, overflow, accessibilità axe "critical/serious").
+
+| | Prima | Dopo |
+|---|---|---|
+| JavaScript per pagina dell'app (compresso) | ~615 KB | ~512 KB (-17%) |
+| CLS (salto di layout) | 0,28 su quasi tutte le pagine | 0,003 |
+| Long task (CPU ×4) | 460-770 ms | 370-700 ms |
+| Pagine oltre budget | 15 su 25 | 0 su 25 |
+
+Cosa è stato fatto:
+- **Menu laterale senza salto**: mentre carica, al suo posto c'è uno spazio della stessa larghezza; lo stato "chiuso/aperto" è ricordato anche in un cookie, così il server disegna subito la larghezza giusta; la larghezza si anima solo quando la persona preme il pulsante. Era la causa del CLS 0,28 (tutta la pagina scivolava di 288 px a ogni apertura).
+- **PostHog e Replay solo dopo il consenso** (`src/lib/monitoring-consent.ts`): chi non ha accettato non scarica più ~300 KB di analytics; i report di errore (Sentry) restano invariati e immediati. Chi aveva già accettato: il download aspetta un momento di riposo del browser.
+- Pagina Team: spazio riservato alle sezioni dell'amministratore (la lista membri non scatta più).
+- Animazioni (framer-motion): non più nel layout comune; solo le schermate con grafici (`withMotionScope`), con la regola "riduci animazioni" rispettata. Test di guardia in `tests/bundle-guard.test.ts`.
+- Render 3D: ricostruzione di stanza e finestra solo a digitazione ferma (160 ms); la fotocamera non torna all'inizio se cambia solo misura o cassonetto; immagine salvata ad alta risoluzione; stato "foto pronta" derivato.
+
+Misure di riferimento (tablet datato simulato, pagina di lavoro): la scena 3D in modalità leggera ha ~60 chiamate di disegno e ~10-14 mila triangoli; interazione (digitazione nel preventivo): le più lente restano sotto i ~100 ms a CPU ×4.
+
+Resta da fare (richiede dispositivi o produzione reali): Lighthouse sul sito pubblicato; prova del 3D su un tablet vero (60 fps, memoria); misura con dati abbondanti (migliaia di righe) per le liste.

@@ -9,7 +9,6 @@ import { ConvexClientProvider } from "@/components/providers/convex-provider";
 import { PostHogIdentity } from "@/components/providers/posthog-identity";
 import { ThemeToggleGate } from "@/components/theme-toggle-gate";
 import { Toaster } from "@/components/ui/sonner";
-import { MotionConfig } from "framer-motion";
 import { LocaleHtmlLang } from "@/components/locale-html-lang";
 import { RageClickDetector } from "@/hooks/useRageClick";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
@@ -47,15 +46,13 @@ export default async function LocaleLayout({
       <ConvexClientProvider demo={demo}>
         <PostHogIdentity />
         <RageClickDetector config={{ threshold: 7, windowMs: 2000 }}>
-          <MotionConfig reducedMotion="user">
-            <PointerOrigin />
-            {children}
-            <ThemeToggleGate />
-            <Toaster />
-            {/* The demo host never turns the optional tools on (they start off on every load), so there is nothing to ask: no banner,
-                and inside the site's demo frame the visitor sees only the site's own banner. */}
-            {demo ? null : <CookieConsentBanner />}
-          </MotionConfig>
+          <PointerOrigin />
+          {children}
+          <ThemeToggleGate />
+          <Toaster />
+          {/* The demo host never turns the optional tools on (they start off on every load), so there is nothing to ask: no banner,
+              and inside the site's demo frame the visitor sees only the site's own banner. */}
+          {demo ? null : <CookieConsentBanner />}
         </RageClickDetector>
       </ConvexClientProvider>
       </ConvexAuthNextjsServerProvider>

@@ -4,6 +4,8 @@ name: Frontend (Playwright)
 #   widget       the widget in an <iframe> on another site (framing headers, cross-origin messages, failing backend, embed loader)
 #   signature    the signature pad (stroke visible in both themes, empty pad refused)
 #   app          the logged-in platform against the real Convex functions (e2e/app-backend.host.ts): 27 pages, quote → sign → print, support
+#   appsweep     every logged-in page × light/dark × desktop/phone: errors, overflow, accessibility (axe-core "critical" and "serious")
+#   perf         every logged-in page on a slow device (CPU x4, 4G): JavaScript sent, largest paint, long tasks, layout shift, against budgets
 #   demo         the public demo on demo.localhost (desktop / tablet / phone)
 #   phone        phone layout guard (nothing wider than the screen, no text field under 16px)
 #   routes       every public page × 6 languages × light/dark × desktop/phone: errors, <html lang>, title, heading, alt text,
@@ -46,6 +48,8 @@ jobs:
           - { id: "widget", name: "Widget in a third-party iframe", script: "e2e", browsers: "chromium" }
           - { id: "signature", name: "Signature pad", script: "e2e:signature", browsers: "chromium" }
           - { id: "app", name: "Logged-in platform", script: "e2e:app", browsers: "chromium" }
+          - { id: "appsweep", name: "Logged-in pages · light/dark · desktop/phone", script: "e2e:appsweep", browsers: "chromium" }
+          - { id: "perf", name: "Performance budgets (slow device)", script: "e2e:perf", browsers: "chromium" }
           - { id: "demo", name: "Public demo", script: "e2e:demo", browsers: "chromium" }
           - { id: "phone", name: "Phone layout", script: "e2e:phone", browsers: "chromium" }
           - { id: "routes-chromium", name: "All public pages · Chromium", script: "e2e:routes", browsers: "chromium" }

@@ -19,6 +19,8 @@
     "e2e:demo": "node e2e/demo-flows.mjs",
     "e2e:phone": "node e2e/phone-layout.mjs",
     "e2e:routes": "node e2e/route-sweep.mjs",
+    "e2e:appsweep": "node e2e/app-sweep.mjs",
+    "e2e:perf": "node e2e/perf-sweep.mjs",
     "audit:prod": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {

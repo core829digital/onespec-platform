@@ -40,4 +40,29 @@ describe("bundle guard", () => {
     const barrel = readFileSync("src/lib/drawing/index.ts", "utf8");
     expect(barrel).not.toMatch(/render-pdf|WindowDrawingPdf|ScenePdf/);
   });
+
+  test("the animation library stays out of the shared layouts (every page would pay ~110 KB for it)", () => {
+    const shared = ["src/app/[locale]/layout.tsx", "src/app/layout.tsx", "src/components/app-shell/app-shell.tsx", "src/components/providers/convex-client-provider.tsx"];
+    for (const f of shared) {
+      let text = "";
+      try {
+        text = readFileSync(f, "utf8");
+      } catch {
+        continue;
+      }
+      expect(text, `${f} imports framer-motion`).not.toMatch(/from\s+["']framer-motion["']/);
+    }
+    // And the only files that import it are the chart screens and the scope helper.
+    const users = walk("src")
+      .map((f) => relative(".", f).replaceAll("\\", "/"))
+      .filter((f) => /from\s+["']framer-motion["']/.test(readFileSync(f, "utf8")));
+    expect(users.sort()).toEqual(
+      [
+        "src/app/[locale]/app/analytics/page.tsx",
+        "src/components/analytics/PieChart.tsx",
+        "src/components/analytics/charts.tsx",
+        "src/components/motion/motion-scope.tsx",
+      ].sort(),
+    );
+  });
 });

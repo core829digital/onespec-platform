@@ -1,5 +1,6 @@
 "use client";
 
+import { withMotionScope } from "@/components/motion/motion-scope";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -61,7 +62,7 @@ function singleWedgePath(
   return `M ${cx} ${cy} L ${x1} ${y1} A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2} ${y2} L ${innerX2} ${innerY2} A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${innerX1} ${innerY1} Z`;
 }
 
-export function PieChart({
+function PieChartBase({
   data,
   title,
   showLegend = true,
@@ -289,7 +290,7 @@ interface FunnelChartProps {
   showPercentages?: boolean;
 }
 
-export function FunnelChart({
+function FunnelChartBase({
   data,
   title,
   showPercentages = true,
@@ -377,7 +378,7 @@ const COLUMN_CLASSES: Record<number, string> = {
   6: "lg:grid-cols-6",
 };
 
-export function StatsGrid({
+function StatsGridBase({
   stats,
   columns = 6,
 }: StatsGridProps) {
@@ -433,3 +434,7 @@ export function StatsGrid({
     </motion.div>
   );
 }
+
+export const PieChart = withMotionScope(PieChartBase);
+export const FunnelChart = withMotionScope(FunnelChartBase);
+export const StatsGrid = withMotionScope(StatsGridBase);

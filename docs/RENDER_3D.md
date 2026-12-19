@@ -102,3 +102,12 @@ Il widget parla le sei lingue della piattaforma (it, en, fr, de, nl, ro). Come f
 - Le etichette del catalogo (materiali, vetri, finiture, ferramenta, accessori…) si leggono **per lingua a due lettere** ("en", non "en-US"); mancando una lingua si usa l'inglese, poi l'italiano.
 - `src/shared/standard-labels.ts`: i nomi delle righe standard in rumeno (e, per gli accessori, anche in francese, tedesco e olandese) per i cataloghi creati prima di queste lingue; vale solo finché la riga ha ancora il nome inglese originale (se il rivenditore l'ha rinominata, resta il suo).
 - Le aliquote IVA mostrate al visitatore usano i nomi del dizionario (`vatRateNames`), non più la dicitura italiana/francese del mercato.
+
+## Aggiornamenti del 19/12/2026
+
+- **Traversi** (barre orizzontali) dei preventivi B2B e dello Showroom: disegnati sull'anta (quelle dell'anta, o del pezzo se l'anta non ne ha) e si muovono con lei. `Window3DSash.transomsMm` + `leafTransoms` condiviso col disegno 2D.
+- Stanza e finestra si ricostruiscono a digitazione ferma (160 ms), non a ogni cifra; la fotocamera iniziale dipende solo da tipo di stanza e porta/finestra, non da misura o cassonetto.
+- Immagine salvata a risoluzione alta (lato lungo fino a 2400 px) e ritorno alla risoluzione dello schermo; test nel browser che la verifica sul JPEG scaricato.
+- Configuratore guidato: la misura (anche da foto) torna nei campi del wizard.
+- "Indietro" nella pagina Render 3D: se si arriva da un link esterno porta alla dashboard, non fuori dalla piattaforma.
+- `window.__r3dInfo()` restituisce chiamate di disegno, triangoli, geometrie, texture e fascia in uso (per profilare un dispositivo).

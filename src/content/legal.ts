@@ -273,7 +273,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "cookie",
     title: "Cookie e tecnologie simili",
-    updated: "2026-10-18",
+    updated: "2026-12-19",
     summary: "Quali cookie e archiviazioni locali utilizzano il sito onespec.eu e la piattaforma.",
     sections: [
       {
@@ -287,6 +287,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         h: "Archiviazione locale funzionale",
         p: [
           "La preferenza di tema (chiaro/scuro) è salvata nel browser tramite localStorage con la chiave «onespec-theme». È un dato tecnico che non lascia il dispositivo.",
+          "La scelta di tenere il menu laterale aperto o ridotto è salvata nel browser tramite localStorage con la chiave «onespec-sidebar-collapsed» e in un cookie tecnico con lo stesso nome (durata un anno), così la pagina si apre subito con il menu della larghezza giusta. Non contiene dati personali e non richiede consenso.",
         ],
       },
       {

@@ -16,6 +16,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { withMotionScope } from "@/components/motion/motion-scope";
 
 const PieChart = lazy(() => import("@/components/analytics/PieChart").then((m) => ({ default: m.PieChart })));
 const FunnelChart = lazy(() => import("@/components/analytics/PieChart").then((m) => ({ default: m.FunnelChart })));
@@ -107,7 +108,7 @@ const StatsSkeleton = () => (
   </div>
 );
 
-export default function AnalyticsPage() {
+function AnalyticsPage() {
   const t = useTranslations("analytics");
   const tReq = useTranslations("requests");
   const funnelLabel = (key: string) => (FUNNEL_LABEL_KEY[key] ? tReq(FUNNEL_LABEL_KEY[key]) : key);
@@ -424,3 +425,5 @@ export default function AnalyticsPage() {
     </div>
   );
 }
+
+export default withMotionScope(AnalyticsPage);
